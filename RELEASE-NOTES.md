@@ -45,7 +45,6 @@ Sonic Win is SonicDE's window manager and compositor for X11: it places, moves a
 - Animations are smoother thanks to more precise frame timing.
 - Variable refresh rate (adaptive sync) and the NVIDIA on-screen overlay are now switched off for the desktop itself on NVIDIA and Mesa drivers, avoiding flicker and stutter.
 - Fixed jumbled log messages when several parts of the window manager write to the log at once.
-- Behind the scenes: new automated tests for frame timing, plus release and version updates.
 
 ## 6.7.5.3 (2026-09-23)
 
