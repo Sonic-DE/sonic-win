@@ -908,6 +908,15 @@ bool X11Window::manage(xcb_window_t w, bool isMapped)
     readApplicationMenuObjectPath(applicationMenuObjectPathCookie);
 
     updateDecoration(false); // Also gravitates
+
+    // Java's AWT reads _NET_FRAME_EXTENTS once, at ReparentNotify, so set it before reparenting.
+    updateFrameExtents();
+    m_wrapper.selectInput(XCB_EVENT_MASK_NO_EVENT);
+    m_client.selectInput(XCB_EVENT_MASK_NO_EVENT);
+    m_client.reparent(m_wrapper);
+    m_wrapper.selectInput(wrapperEventMask());
+    m_client.selectInput(clientEventMask());
+
     // TODO: Is CentralGravity right here, when resizing is done after gravitating?
     const QSizeF constrainedClientSize = constrainClientSize(geom.size());
     resize(rules()->checkSize(clientSizeToFrameSize(constrainedClientSize), !isMapped));
@@ -1236,11 +1245,9 @@ void X11Window::embedClient(xcb_window_t w, xcb_visualid_t visualid, xcb_colorma
                       XCB_WINDOW_CLASS_INPUT_OUTPUT, visualid, cw_mask, cw_values);
     m_wrapper.reset(wrapperId);
 
-    m_client.reparent(m_wrapper);
-
     // We could specify the event masks when we create the windows, but the original
     // Xlib code didn't.  Let's preserve that behavior here for now so we don't end up
-    // receiving any unexpected events from the wrapper creation or the reparenting.
+    // receiving any unexpected events from the wrapper creation. manage() reparents later.
     m_frame.selectInput(frameEventMask());
     m_wrapper.selectInput(wrapperEventMask());
     m_client.selectInput(clientEventMask());
