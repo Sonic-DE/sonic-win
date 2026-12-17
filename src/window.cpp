@@ -1758,6 +1758,8 @@ QRectF Window::nextInteractiveResizeGeometry(const QPointF &global) const
 
     // Always obey size hints, even when in "unrestricted" mode
     QSizeF size = constrainFrameSize(nextMoveResizeGeom.size(), sizeMode);
+    // No larger than the screen: GTK 4 doesn't draw or answer the sync request beyond it and freezes.
+    size = size.boundedTo(workspace()->clientArea(FullScreenArea, this, moveResizeOutput()).size());
     // the new topleft and bottomright corners (after checking size constrains), if they'll be needed
     topleft = QPointF(nextMoveResizeGeom.right() - size.width(), nextMoveResizeGeom.bottom() - size.height());
     bottomright = QPointF(nextMoveResizeGeom.left() + size.width(), nextMoveResizeGeom.top() + size.height());
