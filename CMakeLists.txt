@@ -329,9 +329,6 @@ set_package_properties(QAccessibilityClient6 PROPERTIES
 )
 set(HAVE_ACCESSIBILITY ${QAccessibilityClient6_FOUND})
 
-pkg_check_modules(libsystemd IMPORTED_TARGET libsystemd)
-add_feature_info(libsystemd libsystemd_FOUND "Required for setting up the service watchdog")
-
 pkg_check_modules(libdisplayinfo REQUIRED IMPORTED_TARGET libdisplay-info>=0.2.0)
 add_feature_info(libdisplayinfo libdisplayinfo_FOUND "EDID and DisplayID library: https://gitlab.freedesktop.org/emersion/libdisplay-info")
 

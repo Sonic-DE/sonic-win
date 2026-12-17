@@ -11,7 +11,7 @@ Sonic Win is SonicDE's window manager and compositor for X11: it places, moves a
 - Menus opened from a titlebar button now appear in the right place in right-to-left languages.
 - The titlebar buttons section of "Configure Titlebar…" now takes only the room its buttons need, without the large empty space under them.
 - Titlebar transparency and its per-application exceptions have moved from Window Decorations' "Configure Titlebar…" page to the new Transparency page in System Settings → Colors & Themes.
-- Behind the scenes: a test for the decoration settings' theme list.
+- Behind the scenes: unused systemd watchdog code was removed.
 
 ## 6.8.2 (2026-11-10)
 
