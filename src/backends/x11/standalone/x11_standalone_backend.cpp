@@ -147,6 +147,7 @@ bool X11StandaloneBackend::initialize()
     }
     XRenderUtils::init(kwinApp()->x11Connection(), kwinApp()->x11RootWindow());
     initOutputs();
+    connect(options, &Options::independentRefreshRatesChanged, this, &X11StandaloneBackend::updateRefreshRate);
 
     if (Xcb::Extensions::self()->isRandrAvailable()) {
         m_randrEventFilter = std::make_unique<XrandrEventFilter>(this);
@@ -493,6 +494,10 @@ static int currentRefreshRate()
     const QList<Output *> outputs = kwinApp()->outputBackend()->outputs();
     if (outputs.isEmpty()) {
         return 60000;
+    }
+
+    if (options->independentRefreshRates()) {
+        return (*std::max_element(outputs.begin(), outputs.end(), refreshRate_compare))->refreshRate();
     }
 
     static const QString syncDisplayDevice = qEnvironmentVariable("__GL_SYNC_DISPLAY_DEVICE");

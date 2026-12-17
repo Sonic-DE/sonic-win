@@ -274,6 +274,9 @@
         <entry name="AllowTearing" type="Bool">
             <default>true</default>
         </entry>
+        <entry name="IndependentRefreshRates" type="Bool">
+            <default>false</default>
+        </entry>
     </group>
     <group name="TabBox">
         <entry name="DelayTime" type="Int">

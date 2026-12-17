@@ -191,6 +191,9 @@ void KWinCompositingKCM::save()
                                                       QStringLiteral("org.kde.kwin.Compositing"),
                                                       QStringLiteral("reinit"));
     QDBusConnection::sessionBus().send(message);
+
+    // Options such as IndependentRefreshRates are only read when KWin reloads its config.
+    QDBusConnection::sessionBus().send(QDBusMessage::createSignal(QStringLiteral("/KWin"), QStringLiteral("org.kde.KWin"), QStringLiteral("reloadConfig")));
 }
 
 K_PLUGIN_FACTORY_WITH_JSON(KWinCompositingConfigFactory, "kwincompositing.json",

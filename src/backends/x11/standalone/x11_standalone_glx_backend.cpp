@@ -250,8 +250,11 @@ void GlxBackend::init()
         supportsSwapEvent = false;
     }
 
+    // Independent refresh rates leave vblank sync to the X server (TearFree), which
+    // flips each monitor at its own rate; waiting for one monitor's vblank would cap the rest.
+    const bool independentRefreshRates = options->independentRefreshRates();
     static bool syncToVblankDisabled = qEnvironmentVariableIsSet("KWIN_X11_NO_SYNC_TO_VBLANK");
-    if (!syncToVblankDisabled) {
+    if (!syncToVblankDisabled && !independentRefreshRates) {
         if (haveSwapInterval) {
             setSwapInterval(1);
         } else {
@@ -268,7 +271,8 @@ void GlxBackend::init()
         glXQueryDrawable = nullptr;
     }
 
-    static bool forceSoftwareVsync = qEnvironmentVariableIntValue("KWIN_X11_FORCE_SOFTWARE_VSYNC");
+    static bool forceSoftwareVsyncEnv = qEnvironmentVariableIntValue("KWIN_X11_FORCE_SOFTWARE_VSYNC");
+    const bool forceSoftwareVsync = forceSoftwareVsyncEnv || independentRefreshRates;
     if (supportsSwapEvent && !forceSoftwareVsync) {
         // Nice, the GLX_INTEL_swap_event extension is available. We are going to receive
         // the presentation timestamp (UST) after glXSwapBuffers() via the X command stream.

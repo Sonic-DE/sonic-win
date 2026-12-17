@@ -82,6 +82,25 @@ you can reset this protection but be aware that this might result in an immediat
      </property>
     </widget>
    </item>
+   <item row="14" column="0">
+    <widget class="QLabel" name="refreshRatesLabel">
+     <property name="text">
+      <string>Refresh rates:</string>
+     </property>
+    </widget>
+   </item>
+   <item row="14" column="1">
+    <widget class="QCheckBox" name="kcfg_IndependentRefreshRates">
+     <property name="toolTip">
+      <string>Draws at the refresh rate of your fastest monitor and lets the display server keep each monitor in step with its own rate.
+ Turn this on when your monitors have different refresh rates and the display server uses TearFree, as XLibre does by default.
+ Without TearFree, the picture can tear.</string>
+     </property>
+     <property name="text">
+      <string>Let each monitor use its own refresh rate</string>
+     </property>
+    </widget>
+   </item>
    <item row="4" column="0">
     <widget class="QLabel" name="animationSpeedLabel">
      <property name="text">

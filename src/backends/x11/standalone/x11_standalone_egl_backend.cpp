@@ -158,7 +158,10 @@ void EglBackend::init()
         // check if swap interval 1 is supported
         EGLint val;
         eglGetConfigAttrib(eglDisplayObject()->handle(), m_context->config(), EGL_MAX_SWAP_INTERVAL, &val);
-        if (val >= 1) {
+        if (options->independentRefreshRates()) {
+            // The X server (TearFree) syncs each monitor at its own rate.
+            eglSwapInterval(eglDisplayObject()->handle(), 0);
+        } else if (val >= 1) {
             if (eglSwapInterval(eglDisplayObject()->handle(), 1)) {
                 qCDebug(KWIN_CORE) << "Enabled v-sync";
             }

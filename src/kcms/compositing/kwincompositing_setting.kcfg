@@ -33,5 +33,9 @@
        <entry name="WindowsBlockCompositing" type="Bool">
            <default>true</default>
        </entry>
+
+       <entry name="IndependentRefreshRates" type="Bool">
+           <default>false</default>
+       </entry>
     </group>
 </kcfg>

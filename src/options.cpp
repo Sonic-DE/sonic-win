@@ -649,6 +649,19 @@ void Options::setAllowTearing(bool allow)
     }
 }
 
+bool Options::independentRefreshRates() const
+{
+    return m_independentRefreshRates;
+}
+
+void Options::setIndependentRefreshRates(bool independent)
+{
+    if (independent != m_independentRefreshRates) {
+        m_independentRefreshRates = independent;
+        Q_EMIT independentRefreshRatesChanged();
+    }
+}
+
 bool Options::interactiveWindowMoveEnabled() const
 {
     return m_interactiveWindowMoveEnabled;
@@ -867,6 +880,7 @@ void Options::syncFromKcfgc()
     setElectricBorderCornerRatio(m_settings->electricBorderCornerRatio());
     setWindowsBlockCompositing(m_settings->windowsBlockCompositing());
     setAllowTearing(m_settings->allowTearing());
+    setIndependentRefreshRates(m_settings->independentRefreshRates());
     setInteractiveWindowMoveEnabled(m_settings->interactiveWindowMoveEnabled());
     setDoubleClickBorderToMaximize(m_settings->doubleClickBorderToMaximize());
 }

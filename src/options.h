@@ -202,6 +202,7 @@ class KWIN_EXPORT Options : public QObject
     Q_PROPERTY(KWin::OpenGLPlatformInterface glPlatformInterface READ glPlatformInterface WRITE setGlPlatformInterface NOTIFY glPlatformInterfaceChanged)
     Q_PROPERTY(bool windowsBlockCompositing READ windowsBlockCompositing WRITE setWindowsBlockCompositing NOTIFY windowsBlockCompositingChanged)
     Q_PROPERTY(bool allowTearing READ allowTearing WRITE setAllowTearing NOTIFY allowTearingChanged)
+    Q_PROPERTY(bool independentRefreshRates READ independentRefreshRates WRITE setIndependentRefreshRates NOTIFY independentRefreshRatesChanged)
     Q_PROPERTY(bool interactiveWindowMoveEnabled READ interactiveWindowMoveEnabled WRITE setInteractiveWindowMoveEnabled NOTIFY interactiveWindowMoveEnabledChanged)
 public:
     explicit Options(QObject *parent = nullptr);
@@ -703,6 +704,11 @@ public:
     }
 
     bool allowTearing() const;
+    /**
+     * Whether the compositor renders at the fastest monitor's rate and leaves
+     * per-monitor vblank sync to the X server (XLibre TearFree).
+     */
+    bool independentRefreshRates() const;
     bool interactiveWindowMoveEnabled() const;
 
     // setters
@@ -764,6 +770,7 @@ public:
     void setGlPlatformInterface(OpenGLPlatformInterface interface);
     void setWindowsBlockCompositing(bool set);
     void setAllowTearing(bool allow);
+    void setIndependentRefreshRates(bool independent);
     void setInteractiveWindowMoveEnabled(bool set);
 
     // default values
@@ -969,6 +976,7 @@ Q_SIGNALS:
     void animationSpeedChanged();
     void configChanged();
     void allowTearingChanged();
+    void independentRefreshRatesChanged();
     void interactiveWindowMoveEnabledChanged();
 
 private:
@@ -1043,6 +1051,7 @@ private:
     bool condensed_title;
 
     bool m_allowTearing = true;
+    bool m_independentRefreshRates = false;
     bool m_interactiveWindowMoveEnabled = true;
     bool m_doubleClickBorderToMaximize = true;
 
