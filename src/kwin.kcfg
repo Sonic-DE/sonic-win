@@ -124,7 +124,7 @@
                 <choice name="PlacementOnMainWindow" value="OnMainWindow"/>
                 <choice name="PlacementMaximizing" value="Maximizing"/>
             </choices>
-            <default type="code">[] {
+            <default code="true">[] {
                 #if KWIN_BUILD_DECORATIONS
                     return PlacementCentered;
                 #else
