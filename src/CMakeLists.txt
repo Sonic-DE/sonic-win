@@ -118,7 +118,6 @@ target_sources(kwin PRIVATE
     internalwindow.cpp
     keyboard_input.cpp
     keyboard_layout.cpp
-    keyboard_layout_switching.cpp
     keyboard_repeat.cpp
     killprompt.cpp
     killwindow.cpp
@@ -413,6 +412,7 @@ export_dbus_interface(org.kde.kwin.InputDevice.xml org.kde.kwin.InputDevice.xml)
 install(EXPORT KWinX11Targets DESTINATION "${KDE_INSTALL_CMAKEPACKAGEDIR}/KWinX11" FILE KWinX11Targets.cmake NAMESPACE KWinX11:: )
 
 install(FILES atoms.h DESTINATION ${KDE_INSTALL_INCLUDEDIR}/kwin-x11 COMPONENT Devel)
+install(FILES KeyboardLayoutIpc.h DESTINATION ${KDE_INSTALL_INCLUDEDIR}/SonicKeyboardLayout COMPONENT Devel)
 
 install(FILES
     ${CMAKE_CURRENT_BINARY_DIR}/config-kwin.h
@@ -437,7 +437,6 @@ install(FILES
     internalwindow.h
     keyboard_input.h
     keyboard_layout.h
-    keyboard_layout_switching.h
     keyboard_repeat.h
     killwindow.h
     kscreenintegration.h

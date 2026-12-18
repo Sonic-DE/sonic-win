@@ -7,18 +7,16 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 #include "keyboard_layout.h"
-#include "input_event.h"
-#include "keyboard_input.h"
-#include "keyboard_layout_switching.h"
+#include "KeyboardLayoutIpc.h"
 #include "xkb.h"
 
-#include <KGlobalAccel>
-#include <KLocalizedString>
-#include <QAction>
 #include <QDBusConnection>
-#include <QDBusMessage>
 #include <QDBusMetaType>
-#include <QDBusPendingCall>
+#include <QIODevice>
+
+#include <Sonic/Ipc/Client>
+#include <Sonic/Ipc/Connection>
+#include <Sonic/Logging/Log>
 
 namespace KWin
 {
@@ -26,170 +24,136 @@ namespace KWin
 KeyboardLayout::KeyboardLayout(Xkb *xkb, const KSharedConfigPtr &config)
     : QObject()
     , m_xkb(xkb)
-    , m_configGroup(config->group(QStringLiteral("Layout")))
 {
+    Q_UNUSED(config)
 }
 
 KeyboardLayout::~KeyboardLayout() = default;
 
-static QString translatedLayout(const QString &layout)
-{
-    return i18nd("xkeyboard-config", layout.toUtf8().constData());
-}
-
 void KeyboardLayout::init()
 {
-    QAction *switchKeyboardAction = new QAction(this);
-    switchKeyboardAction->setObjectName(QStringLiteral("Switch to Next Keyboard Layout"));
-    switchKeyboardAction->setProperty("componentName", QStringLiteral("KDE Keyboard Layout Switcher"));
-    switchKeyboardAction->setProperty("componentDisplayName", i18n("Keyboard Layout Switcher"));
-    const QKeySequence sequence = QKeySequence(Qt::META | Qt::ALT | Qt::Key_K);
-    KGlobalAccel::self()->setDefaultShortcut(switchKeyboardAction, QList<QKeySequence>({sequence}));
-    KGlobalAccel::self()->setShortcut(switchKeyboardAction, QList<QKeySequence>({sequence}));
-
-    connect(switchKeyboardAction, &QAction::triggered, this, &KeyboardLayout::switchToNextLayout);
-
-    QAction *switchLastUsedKeyboardAction = new QAction(this);
-    switchLastUsedKeyboardAction->setObjectName(QStringLiteral("Switch to Last-Used Keyboard Layout"));
-    switchLastUsedKeyboardAction->setProperty("componentName", QStringLiteral("KDE Keyboard Layout Switcher"));
-    switchLastUsedKeyboardAction->setProperty("componentDisplayName", i18n("Keyboard Layout Switcher"));
-    const QKeySequence sequenceLastUsed = QKeySequence(Qt::META | Qt::ALT | Qt::Key_L);
-    KGlobalAccel::self()->setDefaultShortcut(switchLastUsedKeyboardAction, QList<QKeySequence>({sequenceLastUsed}));
-    KGlobalAccel::self()->setShortcut(switchLastUsedKeyboardAction, QList<QKeySequence>({sequenceLastUsed}));
-
-    connect(switchLastUsedKeyboardAction, &QAction::triggered, this, &KeyboardLayout::switchToLastUsedLayout);
-
-    QDBusConnection::sessionBus().connect(QString(),
-                                          QStringLiteral("/Layouts"),
-                                          QStringLiteral("org.kde.keyboard"),
-                                          QStringLiteral("reloadConfig"),
-                                          this,
-                                          SLOT(reconfigure()));
-
-    reconfigure();
-
-    m_dbusInterface = new KeyboardLayoutDBusInterface(m_xkb, m_configGroup, this);
-    connect(this, &KeyboardLayout::layoutChanged,
-            m_dbusInterface, &KeyboardLayoutDBusInterface::layoutChanged);
-    // TODO: the signal might be emitted even if the list didn't change
+    m_dbusInterface = new KeyboardLayoutDBusInterface(this);
+    connect(this, &KeyboardLayout::layoutChanged, m_dbusInterface, &KeyboardLayoutDBusInterface::layoutChanged);
     connect(this, &KeyboardLayout::layoutsReconfigured, m_dbusInterface, &KeyboardLayoutDBusInterface::layoutListChanged);
+
+    const QString path = keyboardIpcSocketPath();
+    if (path.isEmpty()) {
+        sonicWarning() << "No safe location for the keyboard daemon's socket; org.kde.keyboard has no layouts";
+        return;
+    }
+    m_client = new Sonic::Ipc::Client(protocolVersion, maxFramePayload, this);
+    // Follows the keyboard daemon across restarts
+    m_client->setReconnectInterval(2000);
+    connect(m_client, &Sonic::Ipc::Client::connected, this, &KeyboardLayout::onConnected);
+    connect(m_client, &Sonic::Ipc::Client::versionRejected, this, [](quint16 serverVersion) {
+        sonicWarning() << "The keyboard daemon speaks protocol" << serverVersion << "; org.kde.keyboard can't follow the layout";
+    });
+    m_client->connectToServer(path);
+}
+
+uint KeyboardLayout::layout() const
+{
+    return m_layout;
+}
+
+QList<KeyboardLayout::LayoutNames> KeyboardLayout::layouts() const
+{
+    return m_layouts;
 }
 
 void KeyboardLayout::switchToNextLayout()
 {
-    const quint32 previousLayout = m_xkb->currentLayout();
-    m_xkb->switchToNextLayout();
-    checkLayoutChange(previousLayout);
+    send(SWITCH_NEXT);
 }
 
 void KeyboardLayout::switchToPreviousLayout()
 {
-    const quint32 previousLayout = m_xkb->currentLayout();
-    m_xkb->switchToPreviousLayout();
-    checkLayoutChange(previousLayout);
+    send(SWITCH_PREVIOUS);
 }
 
-void KeyboardLayout::switchToLayout(xkb_layout_index_t index)
+bool KeyboardLayout::setLayout(uint index)
 {
-    const quint32 previousLayout = m_xkb->currentLayout();
-    m_xkb->switchToLayout(index);
-    checkLayoutChange(previousLayout);
+    if (!m_connection || index >= uint(m_layouts.size())) {
+        return false;
+    }
+    QByteArray payload;
+    {
+        QDataStream s(&payload, QIODevice::WriteOnly);
+        s << quint32(index);
+    }
+    send(SET_LAYOUT, payload);
+    return true;
 }
 
-void KeyboardLayout::switchToLastUsedLayout()
+void KeyboardLayout::send(qint32 message, const QByteArray &payload)
 {
-    const quint32 count = m_xkb->numberOfLayouts();
-    if (!m_lastUsedLayout.has_value() || *m_lastUsedLayout >= count) {
-        switchToPreviousLayout();
-    } else {
-        switchToLayout(*m_lastUsedLayout);
+    if (m_connection) {
+        m_connection->send(message, payload);
     }
 }
 
-void KeyboardLayout::reconfigure()
+void KeyboardLayout::onConnected(Sonic::Ipc::Connection *connection)
 {
-    if (m_configGroup.isValid()) {
-        m_configGroup.config()->reparseConfiguration();
-        const QString policyKey = m_configGroup.readEntry("SwitchMode", QStringLiteral("Global"));
-        m_xkb->reconfigure();
-        if (!m_policy || m_policy->name() != policyKey) {
-            m_policy = KeyboardLayoutSwitching::Policy::create(m_xkb, this, m_configGroup, policyKey);
+    m_connection = connection;
+    connect(connection, &Sonic::Ipc::Connection::frameReceived, this, &KeyboardLayout::handleFrame);
+    connect(connection, &Sonic::Ipc::Connection::disconnected, this, [this, connection] {
+        if (m_connection == connection) {
+            m_connection = nullptr;
         }
-    } else {
-        m_xkb->reconfigure();
-    }
-    resetLayout();
+    });
+    send(HELLO);
 }
 
-void KeyboardLayout::resetLayout()
+void KeyboardLayout::handleFrame(quint32 type, const QByteArray &payload)
 {
-    m_layout = m_xkb->currentLayout();
-    loadShortcuts();
+    QDataStream in(payload);
 
-    Q_EMIT layoutsReconfigured();
-}
-
-void KeyboardLayout::loadShortcuts()
-{
-    qDeleteAll(m_layoutShortcuts);
-    m_layoutShortcuts.clear();
-    const QString componentName = QStringLiteral("KDE Keyboard Layout Switcher");
-    const QString componentDisplayName = i18n("Keyboard Layout Switcher");
-    const quint32 count = m_xkb->numberOfLayouts();
-    for (uint i = 0; i < count; ++i) {
-        // layout name is translated in the action name in keyboard kcm!
-        const QString action = QStringLiteral("Switch keyboard layout to %1").arg(translatedLayout(m_xkb->layoutName(i)));
-        const auto shortcuts = KGlobalAccel::self()->globalShortcut(componentName, action);
-        if (shortcuts.isEmpty()) {
-            continue;
+    switch (Msg(type)) {
+    case HELLO_REPLY: {
+        bool accepted = false;
+        in >> accepted;
+        if (!accepted) {
+            sonicWarning() << "The keyboard daemon refused the connection";
         }
-        QAction *a = new QAction(this);
-        a->setObjectName(action);
-        a->setProperty("componentName", componentName);
-        a->setProperty("componentDisplayName", componentDisplayName);
-        connect(a, &QAction::triggered, this,
-                std::bind(&KeyboardLayout::switchToLayout, this, i));
-        KGlobalAccel::self()->setShortcut(a, shortcuts, KGlobalAccel::Autoloading);
-        m_layoutShortcuts << a;
+        break;
     }
-}
-
-void KeyboardLayout::checkLayoutChange(uint previousLayout)
-{
-    // Get here on key event or DBus call.
-    // m_layout - layout saved last time OSD occurred
-    // previousLayout - actual layout just before potential layout change
-    // We need OSD if current layout deviates from any of these
-    const uint currentLayout = m_xkb->currentLayout();
-    if (m_layout != currentLayout || previousLayout != currentLayout) {
-        m_lastUsedLayout = std::optional<uint>{previousLayout};
-        m_layout = currentLayout;
-        notifyLayoutChange();
-        Q_EMIT layoutChanged(currentLayout);
+    case LAYOUTS_REPLY:
+    case LAYOUTS_CHANGED: {
+        QVector<LayoutEntry> entries;
+        in >> entries;
+        m_layouts.clear();
+        for (const LayoutEntry &entry : std::as_const(entries)) {
+            m_layouts.append({entry.shortName, entry.displayName, entry.longName});
+        }
+        // The daemon applied the new layout configuration; read it into the internal xkb state too
+        m_xkb->reconfigure();
+        Q_EMIT layoutsReconfigured();
+        break;
     }
-}
-
-void KeyboardLayout::notifyLayoutChange()
-{
-    // notify OSD service about the new layout
-    QDBusMessage msg = QDBusMessage::createMethodCall(
-        QStringLiteral("org.sonicde.sonicshell"),
-        QStringLiteral("/org/sonicde/osdService"),
-        QStringLiteral("org.sonicde.osdService"),
-        QStringLiteral("kbdLayoutChanged"));
-
-    msg << translatedLayout(m_xkb->layoutName());
-
-    QDBusConnection::sessionBus().asyncCall(msg);
+    case LAYOUT_REPLY:
+    case LAYOUT_CHANGED: {
+        quint32 index = 0;
+        in >> index;
+        if (index < m_xkb->numberOfLayouts()) {
+            m_xkb->switchToLayout(index);
+        }
+        if (m_layout != index) {
+            m_layout = index;
+            Q_EMIT layoutChanged(index);
+        }
+        break;
+    }
+    default:
+        sonicWarning() << "Unknown message" << type << "from the keyboard daemon";
+        break;
+    }
 }
 
 static const QString s_keyboardService = QStringLiteral("org.kde.keyboard");
 static const QString s_keyboardObject = QStringLiteral("/Layouts");
 
-KeyboardLayoutDBusInterface::KeyboardLayoutDBusInterface(Xkb *xkb, const KConfigGroup &configGroup, KeyboardLayout *parent)
+KeyboardLayoutDBusInterface::KeyboardLayoutDBusInterface(KeyboardLayout *parent)
     : QObject(parent)
-    , m_xkb(xkb)
-    , m_configGroup(configGroup)
     , m_keyboardLayout(parent)
 {
     qRegisterMetaType<QList<LayoutNames>>("QList<LayoutNames>");
@@ -217,34 +181,20 @@ void KeyboardLayoutDBusInterface::switchToPreviousLayout()
 
 bool KeyboardLayoutDBusInterface::setLayout(uint index)
 {
-    const quint32 previousLayout = m_xkb->currentLayout();
-    if (!m_xkb->switchToLayout(index)) {
-        return false;
-    }
-    m_keyboardLayout->checkLayoutChange(previousLayout);
-    return true;
+    return m_keyboardLayout->setLayout(index);
 }
 
 uint KeyboardLayoutDBusInterface::getLayout() const
 {
-    return m_xkb->currentLayout();
+    return m_keyboardLayout->layout();
 }
 
 QList<KeyboardLayoutDBusInterface::LayoutNames> KeyboardLayoutDBusInterface::getLayoutsList() const
 {
-    // TODO: - should be handled by layout applet itself, it has nothing to do with KWin
-    const QStringList displayNames = m_configGroup.readEntry("DisplayNames", QStringList());
-
-    QList<LayoutNames> ret;
-    const int layoutsSize = m_xkb->numberOfLayouts();
-    const int displayNamesSize = displayNames.size();
-    for (int i = 0; i < layoutsSize; ++i) {
-        ret.append({m_xkb->layoutShortName(i), i < displayNamesSize ? displayNames.at(i) : QString(), translatedLayout(m_xkb->layoutName(i))});
-    }
-    return ret;
+    return m_keyboardLayout->layouts();
 }
 
-QDBusArgument &operator<<(QDBusArgument &argument, const KeyboardLayoutDBusInterface::LayoutNames &layoutNames)
+QDBusArgument &operator<<(QDBusArgument &argument, const KeyboardLayout::LayoutNames &layoutNames)
 {
     argument.beginStructure();
     argument << layoutNames.shortName << layoutNames.displayName << layoutNames.longName;
@@ -252,7 +202,7 @@ QDBusArgument &operator<<(QDBusArgument &argument, const KeyboardLayoutDBusInter
     return argument;
 }
 
-const QDBusArgument &operator>>(const QDBusArgument &argument, KeyboardLayoutDBusInterface::LayoutNames &layoutNames)
+const QDBusArgument &operator>>(const QDBusArgument &argument, KeyboardLayout::LayoutNames &layoutNames)
 {
     argument.beginStructure();
     argument >> layoutNames.shortName >> layoutNames.displayName >> layoutNames.longName;

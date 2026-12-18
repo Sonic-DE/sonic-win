@@ -225,7 +225,6 @@ void KeyboardInputRedirection::processKey(uint32_t key, KeyboardKeyState state, 
         m_pressedKeys.removeOne(key);
     }
 
-    const quint32 previousLayout = m_xkb->currentLayout();
     if (state != KeyboardKeyState::Repeated) {
         m_xkb->updateKey(key, state);
     }
@@ -253,10 +252,6 @@ void KeyboardInputRedirection::processKey(uint32_t key, KeyboardKeyState state, 
     }
 
     m_xkb->forwardModifiers();
-
-    if (event.modifiersRelevantForGlobalShortcuts == Qt::KeyboardModifier::NoModifier && state != KeyboardKeyState::Released) {
-        m_keyboardLayout->checkLayoutChange(previousLayout);
-    }
 }
 
 }

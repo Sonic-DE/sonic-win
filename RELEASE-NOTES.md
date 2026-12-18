@@ -4,6 +4,7 @@ Sonic Win is SonicDE's window manager and compositor for X11: it places, moves a
 
 ## Unreleased
 
+- Apps that ask for the keyboard layout now see the one you're really typing with, and switching layouts through them changes it. The layout shortcuts and the on-screen layout popup come from the keyboard service alone, so a shortcut no longer switches twice.
 - Monitors with different refresh rates can each run at their own speed: the new "Let each monitor use its own refresh rate" option in Compositor settings draws at your fastest monitor's rate instead of the slowest one's. It works with XLibre's TearFree, which is on by default.
 - Java applications built with Swing or AWT, such as JetBrains IDEs, open at the right size and position again, with their content inside the window instead of spilling past its edges.
 - Switching to a window decoration without see-through titlebars, such as Breeze, now also turns off see-through toolbars and menu bars, so they no longer show through under a solid titlebar. Switching back to Silver turns them on again, as you left them.

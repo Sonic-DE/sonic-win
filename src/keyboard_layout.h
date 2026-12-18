@@ -11,60 +11,63 @@
 #include "input_event_spy.h"
 #include <QList>
 #include <QObject>
-#include <memory>
-#include <optional>
 
-#include <KConfigGroup>
 #include <KSharedConfig>
-typedef uint32_t xkb_layout_index_t;
 
-class QAction;
 class QDBusArgument;
+
+namespace Sonic::Ipc
+{
+class Client;
+class Connection;
+}
 
 namespace KWin
 {
 class Xkb;
 class KeyboardLayoutDBusInterface;
 
-namespace KeyboardLayoutSwitching
-{
-class Policy;
-}
-
+// On X11 the keyboard daemon owns the layouts, the switching shortcuts and the layout OSD.
+// This follows it over Sonic IPC, keeps the internal xkb state in step and serves org.kde.keyboard.
 class KWIN_EXPORT KeyboardLayout : public QObject, public InputEventSpy
 {
     Q_OBJECT
 public:
+    struct LayoutNames
+    {
+        QString shortName;
+        QString displayName;
+        QString longName;
+    };
+
     explicit KeyboardLayout(Xkb *xkb, const KSharedConfigPtr &config);
 
     ~KeyboardLayout() override;
 
     void init();
 
-    void checkLayoutChange(uint previousLayout);
+    uint layout() const;
+    QList<LayoutNames> layouts() const;
+
     void switchToNextLayout();
     void switchToPreviousLayout();
-    void switchToLastUsedLayout();
-    void resetLayout();
+    bool setLayout(uint index);
 
 Q_SIGNALS:
     void layoutChanged(uint index);
     void layoutsReconfigured();
 
-private Q_SLOTS:
-    void reconfigure();
-
 private:
-    void notifyLayoutChange();
-    void switchToLayout(xkb_layout_index_t index);
-    void loadShortcuts();
+    void onConnected(Sonic::Ipc::Connection *connection);
+    void handleFrame(quint32 type, const QByteArray &payload);
+    void send(qint32 message, const QByteArray &payload = {});
+
     Xkb *m_xkb;
-    xkb_layout_index_t m_layout = 0;
-    KConfigGroup m_configGroup;
-    QList<QAction *> m_layoutShortcuts;
+    uint m_layout = 0;
+    QList<LayoutNames> m_layouts;
+    Sonic::Ipc::Client *m_client = nullptr;
+    Sonic::Ipc::Connection *m_connection = nullptr;
     KeyboardLayoutDBusInterface *m_dbusInterface = nullptr;
-    std::unique_ptr<KeyboardLayoutSwitching::Policy> m_policy;
-    std::optional<uint> m_lastUsedLayout;
 };
 
 class KeyboardLayoutDBusInterface : public QObject
@@ -73,15 +76,10 @@ class KeyboardLayoutDBusInterface : public QObject
     Q_CLASSINFO("D-Bus Interface", "org.kde.KeyboardLayouts")
 
 public:
-    explicit KeyboardLayoutDBusInterface(Xkb *xkb, const KConfigGroup &configGroup, KeyboardLayout *parent);
+    explicit KeyboardLayoutDBusInterface(KeyboardLayout *parent);
     ~KeyboardLayoutDBusInterface() override;
 
-    struct LayoutNames
-    {
-        QString shortName;
-        QString displayName;
-        QString longName;
-    };
+    using LayoutNames = KeyboardLayout::LayoutNames;
 
 public Q_SLOTS:
     void switchToNextLayout();
@@ -95,13 +93,10 @@ Q_SIGNALS:
     void layoutListChanged();
 
 private:
-    Xkb *m_xkb;
-    const KConfigGroup &m_configGroup;
     KeyboardLayout *m_keyboardLayout;
 };
 
-QDBusArgument &operator<<(QDBusArgument &argument, const KeyboardLayoutDBusInterface::LayoutNames &layoutNames);
-const QDBusArgument &operator>>(const QDBusArgument &argument, KeyboardLayoutDBusInterface::LayoutNames &layoutNames);
-
+QDBusArgument &operator<<(QDBusArgument &argument, const KeyboardLayout::LayoutNames &layoutNames);
+const QDBusArgument &operator>>(const QDBusArgument &argument, KeyboardLayout::LayoutNames &layoutNames);
 }
-Q_DECLARE_METATYPE(KWin::KeyboardLayoutDBusInterface::LayoutNames)
+Q_DECLARE_METATYPE(KWin::KeyboardLayout::LayoutNames)
