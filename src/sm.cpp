@@ -9,6 +9,7 @@
 */
 
 #include "sm.h"
+#include <Sonic/Logging/Log>
 
 #include <cstdlib>
 #include <kconfig.h>
@@ -18,7 +19,6 @@
 #include "virtualdesktops.h"
 #include "workspace.h"
 #include "x11window.h"
-#include <QDebug>
 
 #include <QSessionManager>
 #if KWIN_BUILD_NOTIFICATIONS
@@ -65,7 +65,7 @@ static const char *windowTypeToTxt(WindowType type)
     if (type == WindowType::Undefined) { // undefined (not really part of WindowType)
         return "Undefined";
     }
-    qFatal("Unknown Window Type");
+    sonicFatal() << "Unknown Window Type";
     return nullptr;
 }
 
@@ -86,7 +86,7 @@ static WindowType txtToWindowType(const char *txt)
  */
 void SessionManager::storeSession(const QString &sessionName, SMSavePhase phase)
 {
-    qCDebug(KWIN_CORE) << "storing session" << sessionName << "in phase" << phase;
+    sonicDebug() << "storing session" << sessionName << "in phase" << phase;
     KConfig *config = sessionConfig(sessionName, QString());
 
     KConfigGroup cg(config, QStringLiteral("Session"));

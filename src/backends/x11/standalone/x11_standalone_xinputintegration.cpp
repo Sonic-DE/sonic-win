@@ -13,7 +13,7 @@
 #include "main.h"
 #include "screenedge.h"
 #include "x11_standalone_cursor.h"
-#include "x11_standalone_logging.h"
+#include <Sonic/Logging/Log>
 
 #include "effect/globals.h"
 #include "effect/xcb.h"
@@ -131,7 +131,7 @@ void XInputIntegration::init()
     int xi_opcode, event, error;
     // init XInput extension
     if (!XQueryExtension(dpy, "XInputExtension", &xi_opcode, &event, &error)) {
-        qCDebug(KWIN_X11STANDALONE) << "XInputExtension not present";
+        sonicDebug() << "XInputExtension not present";
         return;
     }
 
@@ -139,10 +139,10 @@ void XInputIntegration::init()
     int major = 2, minor = 2;
     int result = XIQueryVersion(dpy, &major, &minor);
     if (result != Success) {
-        qCDebug(KWIN_X11STANDALONE) << "Failed to init XInput 2.2, trying 2.0";
+        sonicDebug() << "Failed to init XInput 2.2, trying 2.0";
         minor = 0;
         if (XIQueryVersion(dpy, &major, &minor) != Success) {
-            qCDebug(KWIN_X11STANDALONE) << "Failed to init XInput";
+            sonicDebug() << "Failed to init XInput";
             return;
         }
     }
@@ -150,7 +150,7 @@ void XInputIntegration::init()
     m_xiOpcode = xi_opcode;
     m_majorVersion = major;
     m_minorVersion = minor;
-    qCDebug(KWIN_X11STANDALONE) << "Has XInput support" << m_majorVersion << "." << m_minorVersion;
+    sonicDebug() << "Has XInput support" << m_majorVersion << "." << m_minorVersion;
 }
 
 void XInputIntegration::setCursor(X11Cursor *cursor)

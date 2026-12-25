@@ -20,6 +20,7 @@ target_link_libraries(kcmkwincommon
     KF6::I18n
     KF6::Package
     KF6::KCMUtils
+    Sonic::Logging
 )
 
 set_target_properties(kcmkwincommon PROPERTIES
@@ -38,5 +39,6 @@ target_link_libraries(kcm_kwin4_genericscripted
     KF6::I18n
     Qt::DBus
     Qt::UiTools
+    Sonic::Logging
 )
 install(TARGETS kcm_kwin4_genericscripted DESTINATION ${KDE_INSTALL_PLUGINDIR}/${KWIN_PLUGINDIR}/effects/configs)

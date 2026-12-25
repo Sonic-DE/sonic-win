@@ -10,6 +10,7 @@
 #include "wobblywindows.h"
 #include "effect/effecthandler.h"
 #include "wobblywindowsconfig.h"
+#include <Sonic/Logging/Log>
 
 #include <cmath>
 
@@ -26,7 +27,6 @@
 #endif
 #endif
 
-Q_LOGGING_CATEGORY(KWIN_WOBBLYWINDOWS, "kwin_effect_wobblywindows", QtWarningMsg)
 
 namespace KWin
 {
@@ -136,7 +136,7 @@ WobblyWindowsEffect::~WobblyWindowsEffect()
 {
     if (!windows.empty()) {
         // we should be empty at this point...
-        qCDebug(KWIN_WOBBLYWINDOWS) << "Windows list not empty. Left items : " << windows.count();
+        sonicDebug() << "Windows list not empty. Left items : " << windows.count();
     }
 }
 
@@ -148,7 +148,7 @@ void WobblyWindowsEffect::reconfigure(ReconfigureFlags)
     if (settingsMode != QStringLiteral("Custom")) {
         unsigned int wobblynessLevel = WobblyWindowsConfig::wobblynessLevel();
         if (wobblynessLevel > 4) {
-            qCDebug(KWIN_WOBBLYWINDOWS) << "Wrong value for \"WobblynessLevel\" : " << wobblynessLevel;
+            sonicDebug() << "Wrong value for \"WobblynessLevel\" : " << wobblynessLevel;
             wobblynessLevel = 4;
         }
         setParameterSet(pset[wobblynessLevel]);
@@ -178,11 +178,11 @@ void WobblyWindowsEffect::reconfigure(ReconfigureFlags)
     m_resizeWobble = WobblyWindowsConfig::resizeWobble();
 
 #if defined VERBOSE_MODE
-    qCDebug(KWIN_WOBBLYWINDOWS) << "Parameters :\n"
-                                << "grid(" << m_stiffness << ", " << m_drag << ", " << m_move_factor << ")\n"
-                                << "velocity(" << m_minVelocity << ", " << m_maxVelocity << ", " << m_stopVelocity << ")\n"
-                                << "acceleration(" << m_minAcceleration << ", " << m_maxAcceleration << ", " << m_stopAcceleration << ")\n"
-                                << "tesselation(" << m_xTesselation << ", " << m_yTesselation << ")";
+    sonicDebug() << "Parameters :\n"
+                 << "grid(" << m_stiffness << ", " << m_drag << ", " << m_move_factor << ")\n"
+                 << "velocity(" << m_minVelocity << ", " << m_maxVelocity << ", " << m_stopVelocity << ")\n"
+                 << "acceleration(" << m_minAcceleration << ", " << m_maxAcceleration << ", " << m_stopAcceleration << ")\n"
+                 << "tesselation(" << m_xTesselation << ", " << m_yTesselation << ")";
 #endif
 }
 
@@ -416,14 +416,14 @@ void WobblyWindowsEffect::startMovedResized(EffectWindow *w)
     int indy = (picked.y - rect.y()) / y_increment + 0.5;
     int pickedPointIndex = indy * wwi.width + indx;
     if (pickedPointIndex < 0) {
-        qCDebug(KWIN_WOBBLYWINDOWS) << "Picked index == " << pickedPointIndex << " with (" << cursorPos().x() << "," << cursorPos().y() << ")";
+        sonicDebug() << "Picked index == " << pickedPointIndex << " with (" << cursorPos().x() << "," << cursorPos().y() << ")";
         pickedPointIndex = 0;
     } else if (static_cast<unsigned int>(pickedPointIndex) > wwi.count - 1) {
-        qCDebug(KWIN_WOBBLYWINDOWS) << "Picked index == " << pickedPointIndex << " with (" << cursorPos().x() << "," << cursorPos().y() << ")";
+        sonicDebug() << "Picked index == " << pickedPointIndex << " with (" << cursorPos().x() << "," << cursorPos().y() << ")";
         pickedPointIndex = wwi.count - 1;
     }
 #if defined VERBOSE_MODE
-    qCDebug(KWIN_WOBBLYWINDOWS) << "Original Picked point -- x : " << picked.x << " - y : " << picked.y;
+    sonicDebug() << "Original Picked point -- x : " << picked.x << " - y : " << picked.y;
 #endif
     wwi.constraint[pickedPointIndex] = true;
 
@@ -609,8 +609,8 @@ bool WobblyWindowsEffect::updateWindowWobblyDatas(EffectWindow *w, qreal time)
     qreal y_length = rect.height() / (wwi.height - 1.0);
 
 #if defined VERBOSE_MODE
-    qCDebug(KWIN_WOBBLYWINDOWS) << "time " << time;
-    qCDebug(KWIN_WOBBLYWINDOWS) << "increment x " << x_length << " // y" << y_length;
+    sonicDebug() << "time " << time;
+    sonicDebug() << "increment x " << x_length << " // y" << y_length;
 #endif
 
     Pair origine = {rect.x(), rect.y()};
@@ -899,7 +899,7 @@ bool WobblyWindowsEffect::updateWindowWobblyDatas(EffectWindow *w, qreal time)
 
 #if defined VERBOSE_MODE
         if (wwi.constraint[i]) {
-            qCDebug(KWIN_WOBBLYWINDOWS) << "Constraint point ** vel : " << vel.x << "," << vel.y << " ** move : " << vel.x * time << "," << vel.y * time;
+            sonicDebug() << "Constraint point ** vel : " << vel.x << "," << vel.y << " ** move : " << vel.x * time << "," << vel.y * time;
         }
 #endif
     }
@@ -935,10 +935,10 @@ bool WobblyWindowsEffect::updateWindowWobblyDatas(EffectWindow *w, qreal time)
 
 #if defined VERBOSE_MODE
 #if defined COMPUTE_STATS
-    qCDebug(KWIN_WOBBLYWINDOWS) << "Acceleration bounds (" << accBound.x << ", " << accBound.y << ")";
-    qCDebug(KWIN_WOBBLYWINDOWS) << "Velocity bounds (" << velBound.x << ", " << velBound.y << ")";
+    sonicDebug() << "Acceleration bounds (" << accBound.x << ", " << accBound.y << ")";
+    sonicDebug() << "Velocity bounds (" << velBound.x << ", " << velBound.y << ")";
 #endif
-    qCDebug(KWIN_WOBBLYWINDOWS) << "sum_acc : " << acc_sum << "  ***  sum_vel :" << vel_sum;
+    sonicDebug() << "sum_acc : " << acc_sum << "  ***  sum_vel :" << vel_sum;
 #endif
 
     wwi.wobblying = !(acc_sum < m_stopAcceleration && vel_sum < m_stopVelocity);

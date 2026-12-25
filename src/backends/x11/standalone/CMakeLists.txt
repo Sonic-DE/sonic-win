@@ -7,7 +7,6 @@ endif()
 
 set(X11PLATFORM_SOURCES
     kwinxrenderutils.cpp
-    x11_common_logging.cpp
     x11_standalone_backend.cpp
     x11_standalone_cursor.cpp
     x11_standalone_edge.cpp
@@ -17,7 +16,6 @@ set(X11PLATFORM_SOURCES
     x11_standalone_egl_backend.cpp
     x11_standalone_inputbackend.cpp
     x11_standalone_keyboard.cpp
-    x11_standalone_logging.cpp
     x11_standalone_non_composited_outline.cpp
     x11_standalone_output.cpp
     x11_standalone_overlaywindow.cpp
@@ -29,7 +27,7 @@ set(X11PLATFORM_SOURCES
 
 add_library(KWinX11Platform OBJECT ${X11PLATFORM_SOURCES})
 target_link_libraries(KWinX11Platform kwin KF6::Crash KF6::I18n X11::X11 XCB::XKB PkgConfig::XKBX11 Qt::GuiPrivate Libdrm::Libdrm
-    XCB::COMPOSITE XCB::KEYSYMS XCB::RANDR)
+    XCB::COMPOSITE XCB::KEYSYMS XCB::RANDR Sonic::Logging)
 if (X11_Xi_FOUND)
     target_sources(KWinX11Platform PRIVATE x11_standalone_xinputintegration.cpp)
     target_link_libraries(KWinX11Platform X11::Xi)

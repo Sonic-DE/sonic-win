@@ -14,6 +14,7 @@
 #include "main.h"
 #include "opengl/egl_context_attribute_builder.h"
 #include "utils/common.h"
+#include <Sonic/Logging/Log>
 // kwin libs
 #include "opengl/eglimagetexture.h"
 #include "opengl/eglutils_p.h"
@@ -165,7 +166,7 @@ EGLImageKHR AbstractEglBackend::importBufferAsImage(GraphicsBuffer *buffer, int 
             m_display->destroyImage(m_importedBuffers.take(key));
         });
     } else {
-        qCWarning(KWIN_OPENGL) << "failed to import dmabuf" << buffer;
+        sonicWarning() << "failed to import dmabuf" << buffer;
     }
 
     return image;
@@ -187,7 +188,7 @@ EGLImageKHR AbstractEglBackend::importBufferAsImage(GraphicsBuffer *buffer)
             m_display->destroyImage(m_importedBuffers.take(key));
         });
     } else {
-        qCWarning(KWIN_OPENGL) << "failed to import dmabuf" << buffer;
+        sonicWarning() << "failed to import dmabuf" << buffer;
     }
 
     return image;

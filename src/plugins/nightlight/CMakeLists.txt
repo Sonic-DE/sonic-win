@@ -5,13 +5,6 @@ target_sources(nightlight PRIVATE
     main.cpp
 )
 
-ecm_qt_declare_logging_category(nightlight
-    HEADER nightlightlogging.h
-    IDENTIFIER KWIN_NIGHTLIGHT
-    CATEGORY_NAME kwin_nightlight
-    DEFAULT_SEVERITY Critical
-)
-
 kconfig_add_kcfg_files(nightlight nightlightsettings.kcfgc)
 
 kconfig_target_kcfg_file(nightlight
@@ -30,6 +23,7 @@ target_link_libraries(nightlight
     KF6::ConfigGui
     KF6::GlobalAccel
     KF6::I18n
+    Sonic::Logging
 )
 
 install(FILES org.kde.KWin.NightLight.xml DESTINATION ${KDE_INSTALL_DBUSINTERFACEDIR} RENAME "kwin_x11_org.kde.KWin.NightLight.xml")

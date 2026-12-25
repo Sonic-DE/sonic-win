@@ -8,9 +8,9 @@
 */
 #include "udev.h"
 #include "utils/common.h"
+#include <Sonic/Logging/Log>
 // Qt
 #include <QByteArray>
-#include <QDebug>
 // system
 #include <cerrno>
 #include <functional>
@@ -154,7 +154,7 @@ std::unique_ptr<UdevDevice> Udev::deviceFromSyspath(const char *syspath)
 {
     auto dev = udev_device_new_from_syspath(m_udev, syspath);
     if (!dev) {
-        qCWarning(KWIN_CORE) << "failed to retrieve device for" << syspath << strerror(errno);
+        sonicWarning() << "failed to retrieve device for" << syspath << strerror(errno);
         return {};
     }
     return std::make_unique<UdevDevice>(dev);

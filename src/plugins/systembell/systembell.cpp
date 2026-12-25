@@ -21,7 +21,7 @@
 
 #include <canberra.h>
 
-Q_LOGGING_CATEGORY(KWIN_SYSTEMBELL, "kwin_effect_systembell", QtWarningMsg)
+#include <Sonic/Logging/Log>
 
 static void ensureResources()
 {
@@ -58,7 +58,7 @@ SystemBellEffect::SystemBellEffect()
 
     int ret = ca_context_create(&m_caContext);
     if (ret != CA_SUCCESS) {
-        qCWarning(KWIN_SYSTEMBELL) << "Failed to initialize canberra context for audio notification:" << ca_strerror(ret);
+        sonicWarning() << "Failed to initialize canberra context for audio notification:" << ca_strerror(ret);
         m_caContext = nullptr;
     } else {
         ret = ca_context_change_props(m_caContext,
@@ -68,7 +68,7 @@ SystemBellEffect::SystemBellEffect()
                                       qApp->desktopFileName().toUtf8().constData(),
                                       nullptr);
         if (ret != CA_SUCCESS) {
-            qCWarning(KWIN_SYSTEMBELL) << "Failed to set application properties on canberra context for audio notification:" << ca_strerror(ret);
+            sonicWarning() << "Failed to set application properties on canberra context for audio notification:" << ca_strerror(ret);
         }
     }
 }
@@ -127,7 +127,7 @@ bool SystemBellEffect::loadData()
         }
 
         if (!m_shader->isValid()) {
-            qCCritical(KWIN_SYSTEMBELL) << "The shader failed to load!";
+            sonicCritical() << "The shader failed to load!";
             return false;
         }
     }

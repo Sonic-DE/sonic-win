@@ -8,12 +8,12 @@
 */
 // own
 #include "layoutpreview.h"
+#include <Sonic/Logging/Log>
 
 #include <KConfigGroup>
 #include <KDesktopFile>
 #include <KLocalizedString>
 #include <QApplication>
-#include <QDebug>
 #include <QQmlContext>
 #include <QQmlEngine>
 #include <QScreen>
@@ -37,7 +37,7 @@ LayoutPreview::LayoutPreview(const QString &path, bool showDesktopThumbnail, QOb
     qmlRegisterAnonymousType<QAbstractItemModel>("org.kde.kwin", 3);
     component->loadUrl(QUrl::fromLocalFile(path));
     if (component->isError()) {
-        qDebug() << component->errorString();
+        sonicDebug() << component->errorString();
     }
     QObject *item = component->create();
     auto findSwitcher = [item]() -> SwitcherItem * {

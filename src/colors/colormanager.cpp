@@ -11,6 +11,7 @@
 #include "main.h"
 #include "utils/common.h"
 #include "workspace.h"
+#include <Sonic/Logging/Log>
 
 #include <KConfigGroup>
 #include <QDBusConnection>
@@ -138,7 +139,7 @@ void ColorManager::handleOutputRemoved(Output *output)
         return device->output() == output;
     });
     if (it == d->devices.end()) {
-        qCWarning(KWIN_CORE) << "Could not find any color device for output" << output;
+        sonicWarning() << "Could not find any color device for output" << output;
         return;
     }
     ColorDevice *device = *it;

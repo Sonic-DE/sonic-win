@@ -26,6 +26,12 @@
 #include "kwindecorationsettings.h"
 #include "utils.h"
 
+#include <Sonic/Logging/Log>
+#include <Sonic/Logging/Logging>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.sonicwin.kcm.decoration")
+SONIC_LOGGING_AUTO_INSTALL()
+
 K_PLUGIN_FACTORY_WITH_JSON(KCMKWinDecorationFactory, "kcm_kwindecoration_x11.json", registerPlugin<KCMKWinDecoration>(); registerPlugin<KWinDecorationData>();)
 
 Q_DECLARE_METATYPE(KDecoration3::BorderSize)

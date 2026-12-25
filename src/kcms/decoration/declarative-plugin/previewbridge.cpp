@@ -18,7 +18,6 @@
 
 #include <QDBusConnection>
 #include <QDBusMessage>
-#include <QDebug>
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QPushButton>
@@ -27,6 +26,10 @@
 #include <QQuickWindow>
 #include <QVBoxLayout>
 #include <QWindow>
+
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.sonicwin.kdecoration-preview")
 
 namespace KDecoration3
 {
@@ -119,7 +122,7 @@ void PreviewBridge::createFactory()
 
     if (m_plugin.isNull()) {
         setValid(false);
-        qWarning() << "Plugin not set";
+        sonicWarning() << "Plugin not set";
         return;
     }
 
@@ -171,7 +174,7 @@ DecorationButton *PreviewBridge::createButton(KDecoration3::Decoration *decorati
 void PreviewBridge::configure(QQuickItem *ctx)
 {
     if (!m_valid) {
-        qWarning() << "Cannot show an invalid decoration's configuration dialog";
+        sonicWarning() << "Cannot show an invalid decoration's configuration dialog";
         return;
     }
 

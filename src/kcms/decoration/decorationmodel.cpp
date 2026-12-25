@@ -13,7 +13,7 @@
 #include <KPluginFactory>
 #include <KPluginMetaData>
 // Qt
-#include <QDebug>
+#include <Sonic/Logging/Log>
 
 namespace KDecoration3
 {
@@ -146,7 +146,7 @@ void DecorationsModel::init()
         }
 
         if (decoSettingsMap.contains(QStringLiteral("kcmodule"))) {
-            qWarning() << "The use of 'kcmodule' is deprecated in favor of 'kcmoduleName', please update" << info.name();
+            sonicWarning() << "The use of 'kcmodule' is deprecated in favor of 'kcmoduleName', please update" << info.name();
         }
 
         data.setConfigurationName(info.value("X-KDE-ConfigModule"));

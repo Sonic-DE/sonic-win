@@ -9,9 +9,8 @@
 #include "glxcontext.h"
 #include "opengl/glvertexbuffer_p.h"
 #include "x11_standalone_glx_context_attribute_builder.h"
-#include "x11_standalone_logging.h"
+#include <Sonic/Logging/Log>
 
-#include <QDebug>
 #include <QOpenGLContext>
 #include <dlfcn.h>
 
@@ -101,17 +100,17 @@ std::unique_ptr<GlxContext> GlxContext::create(GlxBackend *backend, GLXFBConfig 
     QOpenGLContext *qtGlobalShareContext = QOpenGLContext::globalShareContext();
     GLXContext globalShareContext = nullptr;
     if (qtGlobalShareContext) {
-        qCDebug(KWIN_X11STANDALONE) << "Global share context format:" << qtGlobalShareContext->format();
+        sonicDebug() << "Global share context format:" << qtGlobalShareContext->format();
         const auto nativeHandle = qtGlobalShareContext->nativeInterface<QNativeInterface::QGLXContext>();
         if (nativeHandle) {
             globalShareContext = nativeHandle->nativeContext();
         } else {
-            qCDebug(KWIN_X11STANDALONE) << "Invalid QOpenGLContext::globalShareContext()";
+            sonicDebug() << "Invalid QOpenGLContext::globalShareContext()";
             return nullptr;
         }
     }
     if (!globalShareContext) {
-        qCWarning(KWIN_X11STANDALONE) << "QOpenGLContext::globalShareContext() is required";
+        sonicWarning() << "QOpenGLContext::globalShareContext() is required";
         return nullptr;
     }
 
@@ -159,7 +158,7 @@ std::unique_ptr<GlxContext> GlxContext::create(GlxBackend *backend, GLXFBConfig 
             const auto attribs = it->build();
             handle = glXCreateContextAttribsARB(backend->display(), fbconfig, globalShareContext, true, attribs.data());
             if (handle) {
-                qCDebug(KWIN_X11STANDALONE) << "Created GLX context with attributes:" << &(*it);
+                sonicDebug() << "Created GLX context with attributes:" << &(*it);
                 break;
             }
         }
@@ -168,7 +167,7 @@ std::unique_ptr<GlxContext> GlxContext::create(GlxBackend *backend, GLXFBConfig 
         handle = glXCreateNewContext(backend->display(), fbconfig, GLX_RGBA_TYPE, globalShareContext, true);
     }
     if (!handle) {
-        qCDebug(KWIN_X11STANDALONE) << "Failed to create an OpenGL context.";
+        sonicDebug() << "Failed to create an OpenGL context.";
         return nullptr;
     }
     // KWin doesn't support indirect rendering

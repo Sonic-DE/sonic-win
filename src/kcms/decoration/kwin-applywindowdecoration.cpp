@@ -18,8 +18,13 @@
 #include <QFileInfo>
 #include <QTimer>
 
+#include <Sonic/Logging/Logging>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.sonicwin.applywindowdecoration")
+
 int main(int argc, char **argv)
 {
+    Sonic::Logging::install({.mirrorToStderr = true});
     QCoreApplication app(argc, argv);
     int exitCode{0};
     QCoreApplication::setApplicationName(QStringLiteral("kwin-applywindowdecoration"));

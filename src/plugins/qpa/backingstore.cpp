@@ -11,9 +11,9 @@
 #include "core/graphicsbuffer.h"
 #include "core/graphicsbufferview.h"
 #include "internalwindow.h"
-#include "logging.h"
 #include "swapchain.h"
 #include "window.h"
+#include <Sonic/Logging/Log>
 
 #include <QPainter>
 #include <libdrm/drm_fourcc.h>
@@ -44,20 +44,20 @@ void BackingStore::beginPaint(const QRegion &region)
     Window *platformWindow = static_cast<Window *>(window()->handle());
     Swapchain *swapchain = platformWindow->swapchain(nullptr, {{DRM_FORMAT_ARGB8888, {DRM_FORMAT_MOD_LINEAR}}});
     if (!swapchain) {
-        qCCritical(KWIN_QPA, "Failed to ceate a swapchain for the backing store!");
+        sonicCritical().noquote() << QString::asprintf("Failed to ceate a swapchain for the backing store!");
         return;
     }
 
     const auto oldBuffer = m_buffer;
     m_buffer = swapchain->acquire();
     if (!m_buffer) {
-        qCCritical(KWIN_QPA, "Failed to acquire a graphics buffer for the backing store");
+        sonicCritical().noquote() << QString::asprintf("Failed to acquire a graphics buffer for the backing store");
         return;
     }
 
     m_bufferView = std::make_unique<GraphicsBufferView>(m_buffer, GraphicsBuffer::Read | GraphicsBuffer::Write);
     if (m_bufferView->isNull()) {
-        qCCritical(KWIN_QPA) << "Failed to map a graphics buffer for the backing store";
+        sonicCritical() << "Failed to map a graphics buffer for the backing store";
         return;
     }
 

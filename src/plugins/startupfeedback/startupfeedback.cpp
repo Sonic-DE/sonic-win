@@ -8,6 +8,7 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 #include "startupfeedback.h"
+#include <Sonic/Logging/Log>
 // Qt
 #include <QApplication>
 #include <QDBusConnectionInterface>
@@ -36,7 +37,6 @@
 // based on StartupId in KRunner by Lubos Lunak
 // SPDX-FileCopyrightText: 2001 Lubos Lunak <l.lunak@kde.org>
 
-Q_LOGGING_CATEGORY(KWIN_STARTUPFEEDBACK, "kwin_effect_startupfeedback", QtWarningMsg)
 
 static void ensureResources()
 {
@@ -152,9 +152,9 @@ void StartupFeedbackEffect::reconfigure(Effect::ReconfigureFlags flags)
             ensureResources();
             m_blinkingShader = ShaderManager::instance()->generateShaderFromFile(ShaderTrait::MapTexture, QString(), QStringLiteral(":/effects/startupfeedback/shaders/blinking-startup.frag"));
             if (m_blinkingShader->isValid()) {
-                qCDebug(KWIN_STARTUPFEEDBACK) << "Blinking Shader is valid";
+                sonicDebug() << "Blinking Shader is valid";
             } else {
-                qCDebug(KWIN_STARTUPFEEDBACK) << "Blinking Shader is not valid";
+                sonicDebug() << "Blinking Shader is not valid";
             }
         }
     } else {

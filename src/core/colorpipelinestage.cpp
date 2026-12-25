@@ -7,6 +7,7 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 #include "colorpipelinestage.h"
+#include <Sonic/Logging/Log>
 
 #include <lcms2.h>
 
@@ -34,7 +35,7 @@ std::unique_ptr<ColorPipelineStage> ColorPipelineStage::dup() const
         if (dup) {
             return std::make_unique<ColorPipelineStage>(dup);
         } else {
-            qCWarning(KWIN_CORE) << "Failed to duplicate cmsStage!";
+            sonicWarning() << "Failed to duplicate cmsStage!";
         }
     }
     return nullptr;

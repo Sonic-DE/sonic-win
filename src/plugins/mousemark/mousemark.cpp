@@ -10,7 +10,7 @@
 */
 
 #include "mousemark.h"
-#include "mousemarklogging.h"
+#include <Sonic/Logging/Log>
 
 // KConfigSkeleton
 #include "mousemarkconfig.h"
@@ -164,7 +164,7 @@ void MouseMarkEffect::slotMouseChanged(const QPointF &pos, const QPointF &,
     if (effects->isScreenLocked()) {
         return;
     }
-    qCDebug(KWIN_MOUSEMARK) << "MouseChanged" << pos;
+    sonicDebug() << "MouseChanged" << pos;
     if (modifiers == m_arrowdraw_modifiers && m_arrowdraw_modifiers != Qt::NoModifier) { // start/finish arrow
         if (arrow_tail != nullPoint()) {
             if (drawing.length() != 0) {

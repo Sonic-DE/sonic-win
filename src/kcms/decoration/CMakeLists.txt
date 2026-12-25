@@ -29,6 +29,7 @@ target_link_libraries(kcm_kwindecoration_x11 PRIVATE
     KF6::KCMUtilsQuick
     Qt::Quick
     Qt::DBus
+    Sonic::Logging
 )
 
 set(kwin-applywindowdecoration_SRCS
@@ -48,6 +49,7 @@ target_link_libraries(kwin-applywindowdecoration
     Qt::DBus
     KF6::I18n
     KF6::KCMUtils
+    Sonic::Logging
 )
 
 configure_file(window-decorations.knsrc.cmake ${CMAKE_CURRENT_BINARY_DIR}/window-decorations.knsrc)

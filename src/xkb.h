@@ -14,11 +14,7 @@
 
 #include <KConfigGroup>
 
-#include <QLoggingCategory>
-
 #include <optional>
-
-Q_DECLARE_LOGGING_CATEGORY(KWIN_XKB)
 
 struct xkb_context;
 struct xkb_keymap;

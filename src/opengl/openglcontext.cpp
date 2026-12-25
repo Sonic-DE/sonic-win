@@ -13,6 +13,7 @@
 #include "glshadermanager.h"
 #include "glvertexbuffer.h"
 #include "utils/common.h"
+#include <Sonic/Logging/Log>
 
 #include <QByteArray>
 #include <QList>
@@ -378,7 +379,7 @@ void OpenGlContext::initDebugOutput()
         switch (type) {
         case GL_DEBUG_TYPE_ERROR:
         case GL_DEBUG_TYPE_UNDEFINED_BEHAVIOR:
-            qCWarning(KWIN_OPENGL, "%#x: %.*s", id, length, message);
+            sonicWarning().noquote() << QString::asprintf("%#x: %.*s", id, length, message);
             break;
 
         case GL_DEBUG_TYPE_OTHER:
@@ -386,7 +387,7 @@ void OpenGlContext::initDebugOutput()
         case GL_DEBUG_TYPE_PORTABILITY:
         case GL_DEBUG_TYPE_PERFORMANCE:
         default:
-            qCDebug(KWIN_OPENGL, "%#x: %.*s", id, length, message);
+            sonicDebug().noquote() << QString::asprintf("%#x: %.*s", id, length, message);
             break;
         }
     };

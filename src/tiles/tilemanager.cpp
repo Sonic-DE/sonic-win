@@ -12,6 +12,7 @@
 #include "quicktile.h"
 #include "virtualdesktops.h"
 #include "workspace.h"
+#include <Sonic/Logging/Log>
 
 #include <KConfigGroup>
 #include <KLocalizedString>
@@ -244,15 +245,15 @@ void TileManager::readSettings()
     QJsonParseError error;
     const auto tiles = cg.readEntry("tiles", QByteArray());
     if (tiles.isEmpty()) {
-        qCDebug(KWIN_CORE) << "Empty tiles configuration for monitor" << m_output->uuid().toString(QUuid::WithoutBraces) << ":"
-                           << "Creating default setup";
+        sonicDebug() << "Empty tiles configuration for monitor" << m_output->uuid().toString(QUuid::WithoutBraces) << ":"
+                     << "Creating default setup";
         createDefaultSetup();
         return;
     }
     QJsonDocument doc = QJsonDocument::fromJson(tiles, &error);
 
     if (error.error != QJsonParseError::NoError) {
-        qCWarning(KWIN_CORE) << "Parse error in tiles configuration for monitor" << m_output->uuid().toString(QUuid::WithoutBraces) << ":" << error.errorString() << "Creating default setup";
+        sonicWarning() << "Parse error in tiles configuration for monitor" << m_output->uuid().toString(QUuid::WithoutBraces) << ":" << error.errorString() << "Creating default setup";
         createDefaultSetup();
         return;
     }

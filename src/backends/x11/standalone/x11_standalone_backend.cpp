@@ -36,11 +36,11 @@
 #include "x11_standalone_effects.h"
 #include "x11_standalone_egl_backend.h"
 #include "x11_standalone_keyboard.h"
-#include "x11_standalone_logging.h"
 #include "x11_standalone_non_composited_outline.h"
 #include "x11_standalone_output.h"
 #include "x11_standalone_screenedges_filter.h"
 #include "xkb.h"
+#include <Sonic/Logging/Log>
 
 #include <KConfigGroup>
 #include <KLocalizedString>
@@ -164,7 +164,7 @@ std::unique_ptr<OpenGLBackend> X11StandaloneBackend::createOpenGLBackend()
         if (hasGlx()) {
             return std::make_unique<GlxBackend>(m_x11Display, this);
         } else {
-            qCWarning(KWIN_X11STANDALONE) << "Glx not available, trying EGL instead.";
+            sonicWarning() << "Glx not available, trying EGL instead.";
             // no break, needs fall-through
             Q_FALLTHROUGH();
         }
@@ -517,7 +517,7 @@ void X11StandaloneBackend::updateRefreshRate()
 {
     int refreshRate = currentRefreshRate();
     if (refreshRate <= 0) {
-        qCWarning(KWIN_X11STANDALONE) << "Bogus refresh rate" << refreshRate;
+        sonicWarning() << "Bogus refresh rate" << refreshRate;
         refreshRate = 60000;
     }
 

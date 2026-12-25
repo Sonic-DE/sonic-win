@@ -12,12 +12,7 @@ target_link_libraries(kwin_killer_helper_x11
     KF6::WidgetsAddons
     Qt::GuiPrivate
     Qt::Widgets
-)
-
-ecm_qt_declare_logging_category(kwin_killer_helper_x11
-    HEADER debug.h
-    IDENTIFIER KWIN_KILLER
-    CATEGORY_NAME org.kde.kwin_x11.killer
+    Sonic::Logging
 )
 
 install(TARGETS kwin_killer_helper_x11 DESTINATION ${KDE_INSTALL_LIBEXECDIR})

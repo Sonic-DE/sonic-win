@@ -17,6 +17,12 @@
 #include <KLocalizedString>
 #include <KPluginFactory>
 
+#include <Sonic/Logging/Log>
+#include <Sonic/Logging/Logging>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.sonicwin.kcm.rules")
+SONIC_LOGGING_AUTO_INSTALL()
+
 namespace KWin
 {
 
@@ -63,7 +69,7 @@ void KCMKWinRules::parseArguments(const QStringList &args)
     }
 
     if (uuid.isNull()) {
-        qDebug() << "Invalid window uuid.";
+        sonicDebug() << "Invalid window uuid.";
         return;
     }
 
@@ -80,10 +86,10 @@ void KCMKWinRules::parseArguments(const QStringList &args)
         QDBusPendingReply<QVariantMap> reply = *self;
         self->deleteLater();
         if (!reply.isValid() || reply.value().isEmpty()) {
-            qDebug() << "Error retrieving properties for window" << uuid;
+            sonicDebug() << "Error retrieving properties for window" << uuid;
             return;
         }
-        qDebug() << "Retrieved properties for window" << uuid;
+        sonicDebug() << "Retrieved properties for window" << uuid;
         m_winProperties = reply.value();
 
         if (m_alreadyLoaded) {

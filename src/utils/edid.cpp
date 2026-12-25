@@ -8,6 +8,7 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 #include "edid.h"
+#include <Sonic/Logging/Log>
 
 #include "config-kwin.h"
 
@@ -152,7 +153,7 @@ Edid::Edid(QByteArrayView data)
 
     auto info = di_info_parse_edid(data.data(), data.size());
     if (!info) {
-        qCWarning(KWIN_CORE, "parsing edid failed");
+        sonicWarning().noquote() << QString::asprintf("parsing edid failed");
         return;
     }
     const di_edid *edid = di_info_get_edid(info);
@@ -187,7 +188,7 @@ Edid::Edid(QByteArrayView data)
                 white,
             };
         } else {
-            qCWarning(KWIN_CORE) << "EDID colorimetry" << red << green << blue << white << "is invalid";
+            sonicWarning() << "EDID colorimetry" << red << green << blue << white << "is invalid";
         }
     } else {
         m_colorimetry.reset();

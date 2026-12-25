@@ -9,8 +9,8 @@
 #include "screen.h"
 #include "core/output.h"
 #include "integration.h"
-#include "logging.h"
 #include "platformcursor.h"
+#include <Sonic/Logging/Log>
 
 #include <qpa/qwindowsysteminterface.h>
 
@@ -61,7 +61,7 @@ QImage::Format Screen::format() const
 QRect Screen::geometry() const
 {
     if (Q_UNLIKELY(!m_output)) {
-        qCCritical(KWIN_QPA) << "Attempting to get the geometry of a destroyed output";
+        sonicCritical() << "Attempting to get the geometry of a destroyed output";
         return QRect();
     }
     return m_output->geometry();
@@ -70,7 +70,7 @@ QRect Screen::geometry() const
 QSizeF Screen::physicalSize() const
 {
     if (Q_UNLIKELY(!m_output)) {
-        qCCritical(KWIN_QPA) << "Attempting to get the physical size of a destroyed output";
+        sonicCritical() << "Attempting to get the physical size of a destroyed output";
         return QSizeF();
     }
     return m_output->physicalSize();
@@ -90,7 +90,7 @@ QDpi Screen::logicalDpi() const
 qreal Screen::devicePixelRatio() const
 {
     if (Q_UNLIKELY(!m_output)) {
-        qCCritical(KWIN_QPA) << "Attempting to get the scale factor of a destroyed output";
+        sonicCritical() << "Attempting to get the scale factor of a destroyed output";
         return 1;
     }
     return m_output->scale();
@@ -99,7 +99,7 @@ qreal Screen::devicePixelRatio() const
 QString Screen::name() const
 {
     if (Q_UNLIKELY(!m_output)) {
-        qCCritical(KWIN_QPA) << "Attempting to get the name of a destroyed output";
+        sonicCritical() << "Attempting to get the name of a destroyed output";
         return QString();
     }
     return m_output->name();

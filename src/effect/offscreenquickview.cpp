@@ -10,9 +10,9 @@
 #include "effect/offscreenquickview.h"
 #include "effect/effecthandler.h"
 
-#include "logging_p.h"
 #include "opengl/glutils.h"
 #include "opengl/openglcontext.h"
+#include <Sonic/Logging/Log>
 
 #include <QGuiApplication>
 #include <QQmlComponent>
@@ -97,7 +97,7 @@ OffscreenQuickView::OffscreenQuickView(ExportMode exportMode, bool alpha)
     const bool usingGl = d->m_view->rendererInterface()->graphicsApi() == QSGRendererInterface::OpenGL;
 
     if (!usingGl) {
-        qCDebug(LIBKWINEFFECTS) << "QtQuick Software rendering mode detected";
+        sonicDebug() << "QtQuick Software rendering mode detected";
         d->m_useBlit = true;
         // explicilty do not call QQuickRenderControl::initialize, see Qt docs
     } else {
@@ -129,7 +129,7 @@ OffscreenQuickView::OffscreenQuickView(ExportMode exportMode, bool alpha)
 
         // On Wayland, contexts are implicitly shared and QOpenGLContext::globalShareContext() is null.
         if (shareContext && !d->m_glcontext->shareContext()) {
-            qCDebug(LIBKWINEFFECTS) << "Failed to create a shared context, falling back to raster rendering";
+            sonicDebug() << "Failed to create a shared context, falling back to raster rendering";
             // still render via GL, but blit for presentation
             d->m_useBlit = true;
         }
@@ -603,7 +603,7 @@ void OffscreenQuickScene::setSource(const QUrl &source, const QVariantMap &initi
 
     d->qmlComponent->loadUrl(source);
     if (d->qmlComponent->isError()) {
-        qCWarning(LIBKWINEFFECTS).nospace() << "Failed to load effect quick view " << source << ": " << d->qmlComponent->errors();
+        sonicWarning().nospace() << "Failed to load effect quick view " << source << ": " << d->qmlComponent->errors();
         d->qmlComponent.reset();
         return;
     }
@@ -613,7 +613,7 @@ void OffscreenQuickScene::setSource(const QUrl &source, const QVariantMap &initi
     std::unique_ptr<QObject> qmlObject(d->qmlComponent->createWithInitialProperties(initialProperties));
     QQuickItem *item = qobject_cast<QQuickItem *>(qmlObject.get());
     if (!item) {
-        qCWarning(LIBKWINEFFECTS) << "Root object of effect quick view" << source << "is not a QQuickItem";
+        sonicWarning() << "Root object of effect quick view" << source << "is not a QQuickItem";
         return;
     }
 

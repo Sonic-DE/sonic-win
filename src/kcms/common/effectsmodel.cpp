@@ -29,6 +29,10 @@
 #include <QStandardPaths>
 #include <QWindow>
 
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.sonicwin.kcm.common")
+
 namespace KWin
 {
 
@@ -56,7 +60,7 @@ static QString translatedCategory(const QString &category)
 
     const int index = knownCategories.indexOf(category);
     if (index == -1) {
-        qDebug() << "Unknown category '" << category << "' and thus not translated";
+        sonicDebug() << "Unknown category '" << category << "' and thus not translated";
         return category;
     }
 

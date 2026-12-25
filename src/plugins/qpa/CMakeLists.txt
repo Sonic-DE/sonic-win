@@ -12,13 +12,6 @@ target_sources(KWinQpaPlugin PRIVATE
     window.cpp
 )
 
-ecm_qt_declare_logging_category(KWinQpaPlugin
-    HEADER logging.h
-    IDENTIFIER KWIN_QPA
-    CATEGORY_NAME kwin_qpa_plugin
-    DEFAULT_SEVERITY Critical
-)
-
 target_compile_definitions(KWinQpaPlugin PRIVATE QT_STATICPLUGIN)
 
 target_link_libraries(KWinQpaPlugin PRIVATE
@@ -28,4 +21,5 @@ target_link_libraries(KWinQpaPlugin PRIVATE
     Freetype::Freetype # Must be after Qt6 platform support libs
     Fontconfig::Fontconfig
     kwin
+    Sonic::Logging
 )

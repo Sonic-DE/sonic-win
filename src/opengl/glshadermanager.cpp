@@ -13,6 +13,7 @@
 #include "glshader.h"
 #include "glvertexbuffer.h"
 #include "utils/common.h"
+#include <Sonic/Logging/Log>
 
 #include <QFile>
 #include <QTextStream>
@@ -243,7 +244,7 @@ std::optional<QByteArray> ShaderManager::preprocess(const QByteArray &src, int r
 {
     recursionDepth++;
     if (recursionDepth > 10) {
-        qCWarning(KWIN_OPENGL, "shader has too many recursive includes!");
+        sonicWarning().noquote() << QString::asprintf("shader has too many recursive includes!");
         return std::nullopt;
     }
     QByteArray ret;
@@ -256,7 +257,7 @@ std::optional<QByteArray> ShaderManager::preprocess(const QByteArray &src, int r
             const QByteArray path = ":/opengl/" + line.mid(includeLength, line.size() - includeLength - 1);
             QFile file(path);
             if (!file.open(QIODevice::ReadOnly)) {
-                qCWarning(KWIN_OPENGL, "failed to read include line %s", qPrintable(line));
+                sonicWarning().noquote() << QString::asprintf("failed to read include line %s", qPrintable(line));
                 return std::nullopt;
             }
             const auto processed = preprocess(file.readAll(), recursionDepth);
@@ -307,7 +308,7 @@ static QString resolveShaderFilePath(const QString &filePath)
     } else if (filePath.endsWith(QStringLiteral(".vert"))) {
         extension = QStringLiteral(".vert");
     } else {
-        qCWarning(KWIN_OPENGL) << filePath << "must end either with .vert or .frag";
+        sonicWarning() << filePath << "must end either with .vert or .frag";
         return QString();
     }
 
@@ -322,7 +323,7 @@ std::unique_ptr<GLShader> ShaderManager::generateShaderFromFile(ShaderTraits tra
         if (file.open(QIODevice::ReadOnly)) {
             return file.readAll();
         }
-        qCCritical(KWIN_OPENGL) << "Failed to read shader " << filePath;
+        sonicCritical() << "Failed to read shader " << filePath;
         return QByteArray();
     };
     QByteArray vertexSource;

@@ -12,10 +12,10 @@
 #include "backingstore.h"
 #include "eglplatformcontext.h"
 #include "internalinputmethodcontext.h"
-#include "logging.h"
 #include "offscreensurface.h"
 #include "screen.h"
 #include "window.h"
+#include <Sonic/Logging/Log>
 
 #include "core/output.h"
 #include "core/outputbackend.h"
@@ -161,7 +161,7 @@ QPlatformOpenGLContext *Integration::createPlatformOpenGLContext(QOpenGLContext 
         return nullptr;
     }
     if (kwinApp()->outputBackend()->sceneEglGlobalShareContext() == EGL_NO_CONTEXT) {
-        qCWarning(KWIN_QPA) << "Attempting to create a QOpenGLContext before the scene is initialized";
+        sonicWarning() << "Attempting to create a QOpenGLContext before the scene is initialized";
         return nullptr;
     }
     const auto eglDisplay = kwinApp()->outputBackend()->sceneEglDisplayObject();
@@ -211,7 +211,7 @@ void Integration::handleOutputDisabled(Output *output)
 {
     Screen *platformScreen = m_screens.take(output);
     if (!platformScreen) {
-        qCWarning(KWIN_QPA) << "Unknown output" << output;
+        sonicWarning() << "Unknown output" << output;
         return;
     }
 

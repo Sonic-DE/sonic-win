@@ -15,7 +15,8 @@ Sonic Win is SonicDE's window manager and compositor for X11: it places, moves a
 - Titlebar transparency and its per-application exceptions have moved from Window Decorations' "Configure Titlebar…" page to the new Transparency page in System Settings → Colors & Themes.
 - Resizing a window now stops at the size of its screen, so GTK 4 applications no longer freeze when dragged larger than the screen.
 - With several monitors, closing a window gives the keyboard back to the window you used before it, on any monitor, instead of one on the closed window's monitor. To keep focus on each monitor separately, turn on "Separate screen focus" in Window Behaviour → Focus.
-- Behind the scenes: unused systemd watchdog code was removed.
+- The window manager's settings pages, its desktop effects and its helper programs now keep their messages in SonicDE's usual log files, next to the window manager's own.
+- Behind the scenes: unused systemd watchdog code was removed, and all of the window manager's messages go through SonicDE's own logging.
 
 ## 6.8.2 (2026-11-10)
 

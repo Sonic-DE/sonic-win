@@ -8,6 +8,7 @@
 */
 // own
 #include "effect/effectloader.h"
+#include <Sonic/Logging/Log>
 // config
 #include "config-kwin.h"
 // KWin
@@ -23,7 +24,6 @@
 #include <KPackage/Package>
 #include <KPackage/PackageLoader>
 // Qt
-#include <QDebug>
 #include <QFutureWatcher>
 #include <QPluginLoader>
 #include <QQmlComponent>
@@ -118,12 +118,12 @@ bool ScriptedEffectLoader::loadEffect(const KPluginMetaData &effect, LoadEffectF
 {
     const QString name = effect.pluginId();
     if (!flags.testFlag(LoadEffectFlag::Load)) {
-        qCDebug(KWIN_CORE) << "Loading flags disable effect: " << name;
+        sonicDebug() << "Loading flags disable effect: " << name;
         return false;
     }
 
     if (m_loadedEffects.contains(name)) {
-        qCDebug(KWIN_CORE) << name << "already loaded";
+        sonicDebug() << name << "already loaded";
         return false;
     }
 
@@ -133,8 +133,9 @@ bool ScriptedEffectLoader::loadEffect(const KPluginMetaData &effect, LoadEffectF
     } else if (api == QLatin1String("declarativescript")) {
         return loadDeclarativeEffect(effect);
     } else {
-        qCWarning(KWIN_CORE, "Failed to load %s effect: invalid X-Plasma-API field: %s. "
-                             "Available options are javascript, and declarativescript", qPrintable(name), qPrintable(api));
+        sonicWarning().noquote() << QString::asprintf("Failed to load %s effect: invalid X-Plasma-API field: %s. "
+                                                      "Available options are javascript, and declarativescript",
+                                                      qPrintable(name), qPrintable(api));
     }
 
     return false;
@@ -144,20 +145,20 @@ bool ScriptedEffectLoader::loadJavascriptEffect(const KPluginMetaData &effect)
 {
     const QString name = effect.pluginId();
     if (!ScriptedEffect::supported()) {
-        qCDebug(KWIN_CORE) << "Effect is not supported: " << name;
+        sonicDebug() << "Effect is not supported: " << name;
         return false;
     }
 
     ScriptedEffect *e = ScriptedEffect::create(effect);
     if (!e) {
-        qCDebug(KWIN_CORE) << "Could not initialize scripted effect: " << name;
+        sonicDebug() << "Could not initialize scripted effect: " << name;
         return false;
     }
     connect(e, &ScriptedEffect::destroyed, this, [this, name]() {
         m_loadedEffects.removeAll(name);
     });
 
-    qCDebug(KWIN_CORE) << "Successfully loaded scripted effect: " << name;
+    sonicDebug() << "Successfully loaded scripted effect: " << name;
     Q_EMIT effectLoaded(e, name);
     m_loadedEffects << name;
     return true;
@@ -170,7 +171,7 @@ bool ScriptedEffectLoader::loadDeclarativeEffect(const KPluginMetaData &metadata
     if (scriptFile.isNull()) {
         scriptFile = QStandardPaths::locate(QStandardPaths::GenericDataLocation, QLatin1String("kwin/effects/") + name + QLatin1String("/contents/ui/main.qml"));
         if (scriptFile.isNull()) {
-            qCWarning(KWIN_CORE) << "Could not locate the effect script";
+            sonicWarning() << "Could not locate the effect script";
             return false;
         }
     }
@@ -179,14 +180,14 @@ bool ScriptedEffectLoader::loadDeclarativeEffect(const KPluginMetaData &metadata
     QQmlComponent component(engine);
     component.loadUrl(QUrl::fromLocalFile(scriptFile));
     if (component.isError()) {
-        qCWarning(KWIN_CORE).nospace() << "Failed to load " << scriptFile << ": " << component.errors();
+        sonicWarning().nospace() << "Failed to load " << scriptFile << ": " << component.errors();
         return false;
     }
 
     QObject *object = component.beginCreate(engine->rootContext());
     auto effect = qobject_cast<ScriptedQuickSceneEffect *>(object);
     if (!effect) {
-        qCDebug(KWIN_CORE) << "Could not initialize scripted effect: " << name;
+        sonicDebug() << "Could not initialize scripted effect: " << name;
         delete object;
         return false;
     }
@@ -197,7 +198,7 @@ bool ScriptedEffectLoader::loadDeclarativeEffect(const KPluginMetaData &metadata
         m_loadedEffects.removeAll(name);
     });
 
-    qCDebug(KWIN_CORE) << "Successfully loaded scripted effect: " << name;
+    sonicDebug() << "Successfully loaded scripted effect: " << name;
     Q_EMIT effectLoaded(effect, name);
     m_loadedEffects << name;
     return true;
@@ -305,14 +306,14 @@ EffectPluginFactory *PluginEffectLoader::factory(const KPluginMetaData &info) co
     } else {
         QPluginLoader loader(info.fileName());
         if (loader.metaData().value("IID").toString() != QLatin1String(EffectPluginFactory_iid)) {
-            qCDebug(KWIN_CORE) << info.pluginId() << " has not matching plugin version, expected " << PluginFactory_iid << "got "
-                               << loader.metaData().value("IID");
+            sonicDebug() << info.pluginId() << " has not matching plugin version, expected " << PluginFactory_iid << "got "
+                         << loader.metaData().value("IID");
             return nullptr;
         }
         factory = qobject_cast<KPluginFactory *>(loader.instance());
     }
     if (!factory) {
-        qCDebug(KWIN_CORE) << "Did not get KPluginFactory for " << info.pluginId();
+        sonicDebug() << "Did not get KPluginFactory for " << info.pluginId();
         return nullptr;
     }
     return dynamic_cast<EffectPluginFactory *>(factory);
@@ -325,7 +326,7 @@ QStringList PluginEffectLoader::listOfKnownEffects() const
     for (const auto &plugin : plugins) {
         result << plugin.pluginId();
     }
-    qCDebug(KWIN_CORE) << result;
+    sonicDebug() << result;
     return result;
 }
 
@@ -338,33 +339,33 @@ bool PluginEffectLoader::loadEffect(const QString &name)
 bool PluginEffectLoader::loadEffect(const KPluginMetaData &info, LoadEffectFlags flags)
 {
     if (!info.isValid()) {
-        qCDebug(KWIN_CORE) << "Plugin info is not valid";
+        sonicDebug() << "Plugin info is not valid";
         return false;
     }
     const QString name = info.pluginId();
     if (!flags.testFlag(LoadEffectFlag::Load)) {
-        qCDebug(KWIN_CORE) << "Loading flags disable effect: " << name;
+        sonicDebug() << "Loading flags disable effect: " << name;
         return false;
     }
     if (m_loadedEffects.contains(name)) {
-        qCDebug(KWIN_CORE) << name << " already loaded";
+        sonicDebug() << name << " already loaded";
         return false;
     }
     EffectPluginFactory *effectFactory = factory(info);
     if (!effectFactory) {
-        qCDebug(KWIN_CORE) << "Couldn't get an EffectPluginFactory for: " << name;
+        sonicDebug() << "Couldn't get an EffectPluginFactory for: " << name;
         return false;
     }
 
     effects->makeOpenGLContextCurrent(); // TODO: remove it
     if (!effectFactory->isSupported()) {
-        qCDebug(KWIN_CORE) << "Effect is not supported: " << name;
+        sonicDebug() << "Effect is not supported: " << name;
         return false;
     }
 
     if (flags.testFlag(LoadEffectFlag::CheckDefaultFunction)) {
         if (!effectFactory->enabledByDefault()) {
-            qCDebug(KWIN_CORE) << "Enabled by default function disables effect: " << name;
+            sonicDebug() << "Enabled by default function disables effect: " << name;
             return false;
         }
     }
@@ -372,7 +373,7 @@ bool PluginEffectLoader::loadEffect(const KPluginMetaData &info, LoadEffectFlags
     // ok, now we can try to create the Effect
     Effect *e = effectFactory->createEffect();
     if (!e) {
-        qCDebug(KWIN_CORE) << "Failed to create effect: " << name;
+        sonicDebug() << "Failed to create effect: " << name;
         return false;
     }
     // insert in our loaded effects
@@ -380,7 +381,7 @@ bool PluginEffectLoader::loadEffect(const KPluginMetaData &info, LoadEffectFlags
     connect(e, &Effect::destroyed, this, [this, name]() {
         m_loadedEffects.removeAll(name);
     });
-    qCDebug(KWIN_CORE) << "Successfully loaded plugin effect: " << name;
+    sonicDebug() << "Successfully loaded plugin effect: " << name;
     Q_EMIT effectLoaded(e, name);
     return true;
 }

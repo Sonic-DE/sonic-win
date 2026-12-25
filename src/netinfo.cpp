@@ -10,13 +10,13 @@
 */
 // own
 #include "netinfo.h"
+#include <Sonic/Logging/Log>
 // kwin
 #include "rootinfo_filter.h"
 #include "virtualdesktops.h"
 #include "workspace.h"
 #include "x11window.h"
 // Qt
-#include <QDebug>
 
 namespace KWin
 {
@@ -36,7 +36,7 @@ RootInfo *RootInfo::create()
     UniqueCPtr<xcb_generic_error_t> error(xcb_request_check(kwinApp()->x11Connection(),
                                                             xcb_configure_window_checked(kwinApp()->x11Connection(), supportWindow, XCB_CONFIG_WINDOW_STACK_MODE, lowerValues)));
     if (error) {
-        qCDebug(KWIN_CORE) << "Error occurred while lowering support window: " << error->error_code;
+        sonicDebug() << "Error occurred while lowering support window: " << error->error_code;
     }
 
     const NET::Properties properties = NET::Supported

@@ -16,11 +16,16 @@
 #include <QCoreApplication>
 #include <QDBusConnection>
 #include <QDBusMessage>
-#include <QDebug>
 #include <QStandardPaths>
+
+#include <Sonic/Logging/Log>
+#include <Sonic/Logging/Logging>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.sonicwin.update-default-rules")
 
 int main(int argc, char *argv[])
 {
+    Sonic::Logging::install();
     if (argc != 2) {
         return 1;
     }
@@ -29,7 +34,7 @@ int main(int argc, char *argv[])
 
     QString file = QStandardPaths::locate(QStandardPaths::GenericDataLocation, KWIN_DATADIR + QString("/default_rules/%1").arg(argv[1]));
     if (file.isEmpty()) {
-        qWarning() << "File " << argv[1] << " not found!";
+        sonicWarning() << "File " << argv[1] << " not found!";
         return 1;
     }
     KConfig src_cfg(file);

@@ -12,6 +12,7 @@
 #include "opengl/eglutils_p.h"
 #include "opengl/glutils.h"
 #include "utils/common.h"
+#include <Sonic/Logging/Log>
 
 #include <QOpenGLContext>
 #include <drm_fourcc.h>
@@ -39,24 +40,24 @@ std::unique_ptr<EglDisplay> EglDisplay::create(::EGLDisplay display, bool owning
     }
     EGLint major, minor;
     if (eglInitialize(display, &major, &minor) == EGL_FALSE) {
-        qCWarning(KWIN_OPENGL) << "eglInitialize failed";
+        sonicWarning() << "eglInitialize failed";
         EGLint error = eglGetError();
         if (error != EGL_SUCCESS) {
-            qCWarning(KWIN_OPENGL) << "Error during eglInitialize " << error;
+            sonicWarning() << "Error during eglInitialize " << error;
         }
         return nullptr;
     }
     EGLint error = eglGetError();
     if (error != EGL_SUCCESS) {
-        qCWarning(KWIN_OPENGL) << "Error during eglInitialize " << error;
+        sonicWarning() << "Error during eglInitialize " << error;
         return nullptr;
     }
-    qCDebug(KWIN_OPENGL) << "Egl Initialize succeeded";
+    sonicDebug() << "Egl Initialize succeeded";
     if (eglBindAPI(shouldUseOpenGLES() ? EGL_OPENGL_ES_API : EGL_OPENGL_API) == EGL_FALSE) {
-        qCCritical(KWIN_OPENGL) << "bind OpenGL API failed";
+        sonicCritical() << "bind OpenGL API failed";
         return nullptr;
     }
-    qCDebug(KWIN_OPENGL) << "EGL version: " << major << "." << minor;
+    sonicDebug() << "EGL version: " << major << "." << minor;
 
     const auto extensions = QByteArray(eglQueryString(display, EGL_EXTENSIONS)).split(' ');
 
@@ -66,7 +67,7 @@ std::unique_ptr<EglDisplay> EglDisplay::create(::EGLDisplay display, bool owning
     };
     for (const QByteArray &extensionName : requiredExtensions) {
         if (!extensions.contains(extensionName)) {
-            qCWarning(KWIN_OPENGL) << extensionName << "extension is unsupported";
+            sonicWarning() << extensionName << "extension is unsupported";
             return nullptr;
         }
     }
@@ -80,7 +81,7 @@ static std::optional<dev_t> devIdForFileName(const QString &path)
     if (device) {
         return device->deviceId();
     } else {
-        qCWarning(KWIN_OPENGL, "couldn't find dev node for drm device %s", qPrintable(path));
+        sonicWarning().noquote() << QString::asprintf("couldn't find dev node for drm device %s", qPrintable(path));
         return std::nullopt;
     }
 }
@@ -273,12 +274,12 @@ QHash<uint32_t, EglDisplay::DrmFormatInfo> EglDisplay::queryImportFormats() cons
     EGLint count = 0;
     EGLBoolean success = m_functions.queryDmaBufFormatsEXT(m_handle, 0, nullptr, &count);
     if (!success || count == 0) {
-        qCCritical(KWIN_OPENGL) << "eglQueryDmaBufFormatsEXT failed!" << getEglErrorString();
+        sonicCritical() << "eglQueryDmaBufFormatsEXT failed!" << getEglErrorString();
         return {};
     }
     QList<uint32_t> formats(count);
     if (!m_functions.queryDmaBufFormatsEXT(m_handle, count, (EGLint *)formats.data(), &count)) {
-        qCCritical(KWIN_OPENGL) << "eglQueryDmaBufFormatsEXT with count" << count << "failed!" << getEglErrorString();
+        sonicCritical() << "eglQueryDmaBufFormatsEXT with count" << count << "failed!" << getEglErrorString();
         return {};
     }
     QHash<uint32_t, DrmFormatInfo> ret;

@@ -10,9 +10,9 @@
 #include "kscreen.h"
 #include "core/output.h"
 #include "effect/effecthandler.h"
+#include <Sonic/Logging/Log>
 // KConfigSkeleton
 #include "kscreenconfig.h"
-#include <QDebug>
 
 using namespace std::chrono_literals;
 
@@ -41,7 +41,6 @@ using namespace std::chrono_literals;
  * 3: fading in
  */
 
-Q_LOGGING_CATEGORY(KWIN_KSCREEN, "kwin_effect_kscreen", QtWarningMsg)
 
 namespace KWin
 {
@@ -175,7 +174,7 @@ void KscreenEffect::propertyNotify(EffectWindow *window, long int atom)
     const uint32_t *data = byteData.isEmpty() ? nullptr : reinterpret_cast<const uint32_t *>(byteData.data());
     if (!data || data[0] >= LastState) { // Property was deleted
         if (data) {
-            qCDebug(KWIN_KSCREEN) << "Incorrect Property state, immediate stop: " << data[0];
+            sonicDebug() << "Incorrect Property state, immediate stop: " << data[0];
         }
         setState(m_xcbState, StateNormal);
         return;

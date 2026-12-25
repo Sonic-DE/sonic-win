@@ -12,6 +12,7 @@
 #include "glplatform.h"
 #include "gltexture_p.h"
 #include "utils/common.h"
+#include <Sonic/Logging/Log>
 
 namespace KWin
 {
@@ -42,16 +43,16 @@ bool checkGLError(const char *txt)
 {
     GLenum err = glGetError();
     if (err == GL_CONTEXT_LOST) {
-        qCWarning(KWIN_OPENGL) << "GL error: context lost";
+        sonicWarning() << "GL error: context lost";
         return true;
     }
     bool hasError = false;
     while (err != GL_NO_ERROR) {
-        qCWarning(KWIN_OPENGL) << "GL error (" << txt << "): " << formatGLError(err);
+        sonicWarning() << "GL error (" << txt << "): " << formatGLError(err);
         hasError = true;
         err = glGetError();
         if (err == GL_CONTEXT_LOST) {
-            qCWarning(KWIN_OPENGL) << "GL error: context lost";
+            sonicWarning() << "GL error: context lost";
             break;
         }
     }

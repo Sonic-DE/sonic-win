@@ -13,6 +13,7 @@
 #include "opengl/eglcontext.h"
 #include "opengl/glutils.h"
 #include "utils/common.h"
+#include <Sonic/Logging/Log>
 
 #include <drm_fourcc.h>
 #include <errno.h>
@@ -118,7 +119,7 @@ std::shared_ptr<EglSwapchainSlot> EglSwapchain::acquire()
         .modifiers = {m_modifier},
     });
     if (!buffer) {
-        qCWarning(KWIN_OPENGL) << "Failed to allocate an egl gbm swapchain graphics buffer";
+        sonicWarning() << "Failed to allocate an egl gbm swapchain graphics buffer";
         return nullptr;
     }
 

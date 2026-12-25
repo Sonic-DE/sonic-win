@@ -10,6 +10,7 @@
 #include "tilemodel.h"
 #include "tiles/tilemanager.h"
 #include "workspace.h"
+#include <Sonic/Logging/Log>
 
 #include <KConfigGroup>
 #include <KLocalizedString>
@@ -141,7 +142,7 @@ void TileModel::beginRemoveTile(CustomTile *tile)
 {
     const auto parentTile = static_cast<CustomTile *>(tile->parentTile());
     if (!parentTile) {
-        qCWarning(KWIN_CORE) << "Can't remove the root tile";
+        sonicWarning() << "Can't remove the root tile";
         return;
     }
 

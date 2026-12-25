@@ -11,8 +11,8 @@
 #include "config-kwin.h"
 
 #include "decoratedwindow.h"
-#include "decorations_logging.h"
 #include "settings.h"
+#include <Sonic/Logging/Log>
 // KWin core
 #include "window.h"
 #include "workspace.h"
@@ -128,16 +128,16 @@ bool DecorationBridge::initPlugin()
 {
     const KPluginMetaData metaData = KPluginMetaData::findPluginById(s_pluginName, m_plugin);
     if (!metaData.isValid()) {
-        qCWarning(KWIN_DECORATIONS) << "Could not locate decoration plugin" << m_plugin;
+        sonicWarning() << "Could not locate decoration plugin" << m_plugin;
         return false;
     }
-    qCDebug(KWIN_DECORATIONS) << "Trying to load decoration plugin: " << metaData.fileName();
+    sonicDebug() << "Trying to load decoration plugin: " << metaData.fileName();
     if (auto factoryResult = KPluginFactory::loadFactory(metaData)) {
         m_factory.reset(factoryResult.plugin);
         loadMetaData(metaData.rawData());
         return true;
     } else {
-        qCWarning(KWIN_DECORATIONS) << "Error loading plugin:" << factoryResult.errorText;
+        sonicWarning() << "Error loading plugin:" << factoryResult.errorText;
         return false;
     }
 }

@@ -1,4 +1,10 @@
 add_definitions(-DKWIN_UNIT_TEST)
+
+# Tests compile compositor sources themselves, so they need a component of their own.
+add_library(kwin_autotests_logging STATIC sonic_logging_component.cpp)
+target_link_libraries(kwin_autotests_logging PUBLIC Sonic::Logging)
+link_libraries(kwin_autotests_logging)
+
 add_executable(testSoftwareBrightness test_softwarebrightness.cpp)
 target_link_libraries(testSoftwareBrightness kwin Qt::Test Qt::DBus KF6::ConfigCore)
 find_program(DBUS_RUN_SESSION_EXECUTABLE dbus-run-session REQUIRED)
@@ -73,28 +79,6 @@ add_executable(testWindowPaintData ${testWindowPaintData_SRCS})
 target_link_libraries(testWindowPaintData kwin Qt::Widgets Qt::Test )
 add_test(NAME kwin-testWindowPaintData COMMAND testWindowPaintData)
 ecm_mark_as_test(testWindowPaintData)
-
-########################################################
-# Test Debug Output (qCDebug)
-########################################################
-set(testDebug_SRCS
-    ../src/utils/common.cpp
-    ../src/backends/x11/standalone/x11_standalone_logging.cpp
-    ../src/tabbox/tabbox_logging.cpp
-    ../src/decorations/decorations_logging.cpp
-    test_debug.cpp
-)
-add_executable(testDebug ${testDebug_SRCS})
-set_target_properties(testDebug PROPERTIES AUTOMOC TRUE)
-target_link_libraries(testDebug
-    Qt::Test
-
-    XCB::XCB
-
-    kwin
-)
-add_test(NAME kwin-testDebug COMMAND testDebug)
-ecm_mark_as_test(testDebug)
 
 ########################################################
 # Test VirtualDesktopManager

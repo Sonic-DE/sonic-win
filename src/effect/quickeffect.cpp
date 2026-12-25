@@ -8,7 +8,7 @@
 #include "core/output.h"
 #include "effect/effecthandler.h"
 
-#include "logging_p.h"
+#include <Sonic/Logging/Log>
 
 #include <QQmlContext>
 #include <QQmlEngine>
@@ -166,7 +166,7 @@ QuickSceneView *QuickSceneView::qmlAttachedProperties(QObject *object)
             return view;
         }
     }
-    qCWarning(LIBKWINEFFECTS) << "Could not find SceneView for" << object;
+    sonicWarning() << "Could not find SceneView for" << object;
     return nullptr;
 }
 
@@ -244,7 +244,7 @@ QUrl QuickSceneEffect::source() const
 void QuickSceneEffect::setSource(const QUrl &url)
 {
     if (isRunning()) {
-        qWarning() << "Cannot change QuickSceneEffect.source while running";
+        sonicWarning() << "Cannot change QuickSceneEffect.source while running";
         return;
     }
     if (d->source != url) {
@@ -428,8 +428,8 @@ void QuickSceneEffect::addScreen(Output *screen)
             QJSEngine::setObjectOwnership(view.get(), QJSEngine::CppOwnership);
             d->views[screen] = std::move(view);
         } else if (incubator->isError()) {
-            qCWarning(LIBKWINEFFECTS) << "Could not create a view for QML file" << d->delegate->url();
-            qCWarning(LIBKWINEFFECTS) << incubator->errors();
+            sonicWarning() << "Could not create a view for QML file" << d->delegate->url();
+            sonicWarning() << incubator->errors();
         }
     });
     incubator->setInitialProperties(properties);
@@ -464,7 +464,7 @@ void QuickSceneEffect::startInternal()
 
     if (!d->delegate) {
         if (Q_UNLIKELY(d->source.isEmpty())) {
-            qWarning() << "QuickSceneEffect.source is empty. Did you forget to call setSource()?";
+            sonicWarning() << "QuickSceneEffect.source is empty. Did you forget to call setSource()?";
             return;
         }
 
@@ -472,7 +472,7 @@ void QuickSceneEffect::startInternal()
         d->delegate->loadUrl(d->source);
 
         if (d->delegate->isError()) {
-            qWarning().nospace() << "Failed to load " << d->source << ": " << d->delegate->errors();
+            sonicWarning().nospace() << "Failed to load " << d->source << ": " << d->delegate->errors();
             d->delegate.clear();
             return;
         }

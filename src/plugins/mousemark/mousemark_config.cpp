@@ -22,8 +22,13 @@
 #include <KLocalizedString>
 #include <KPluginFactory>
 
-#include <QDebug>
 #include <QWidget>
+
+#include <Sonic/Logging/Log>
+#include <Sonic/Logging/Logging>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.sonicwin.kcm.mousemark")
+SONIC_LOGGING_AUTO_INSTALL()
 
 K_PLUGIN_CLASS(KWin::MouseMarkEffectConfig)
 
@@ -70,7 +75,7 @@ void MouseMarkEffectConfig::load()
 
 void MouseMarkEffectConfig::save()
 {
-    qDebug() << "Saving config of MouseMark";
+    sonicDebug() << "Saving config of MouseMark";
     KCModule::save();
 
     m_actionCollection->writeSettings();

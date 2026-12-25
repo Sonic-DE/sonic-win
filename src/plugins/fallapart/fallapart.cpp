@@ -9,6 +9,7 @@
 
 #include "fallapart.h"
 #include "effect/effecthandler.h"
+#include <Sonic/Logging/Log>
 // KConfigSkeleton
 #include "fallapartconfig.h"
 
@@ -18,7 +19,6 @@
 
 using namespace std::chrono_literals;
 
-Q_LOGGING_CATEGORY(KWIN_FALLAPART, "kwin_effect_fallapart", QtWarningMsg)
 
 static const QSet<QString> s_blacklist{
     // Spectacle needs to be blacklisted in order to stay out of its own screenshots.
@@ -149,15 +149,15 @@ bool FallApartEffect::isRealWindow(EffectWindow *w)
 {
     // TODO: isSpecialWindow is rather generic, maybe tell windowtypes separately?
     /*
-    qCDebug(KWIN_FALLAPART) << "--" << w->caption() << "--------------------------------";
-    qCDebug(KWIN_FALLAPART) << "Tooltip:" << w->isTooltip();
-    qCDebug(KWIN_FALLAPART) << "Toolbar:" << w->isToolbar();
-    qCDebug(KWIN_FALLAPART) << "Desktop:" << w->isDesktop();
-    qCDebug(KWIN_FALLAPART) << "Special:" << w->isSpecialWindow();
-    qCDebug(KWIN_FALLAPART) << "TopMenu:" << w->isTopMenu();
-    qCDebug(KWIN_FALLAPART) << "Notific:" << w->isNotification();
-    qCDebug(KWIN_FALLAPART) << "Splash:" << w->isSplash();
-    qCDebug(KWIN_FALLAPART) << "Normal:" << w->isNormalWindow();
+    sonicDebug() << "--" << w->caption() << "--------------------------------";
+    sonicDebug() << "Tooltip:" << w->isTooltip();
+    sonicDebug() << "Toolbar:" << w->isToolbar();
+    sonicDebug() << "Desktop:" << w->isDesktop();
+    sonicDebug() << "Special:" << w->isSpecialWindow();
+    sonicDebug() << "TopMenu:" << w->isTopMenu();
+    sonicDebug() << "Notific:" << w->isNotification();
+    sonicDebug() << "Splash:" << w->isSplash();
+    sonicDebug() << "Normal:" << w->isNormalWindow();
     */
     if (w->isPopupWindow()) {
         return false;

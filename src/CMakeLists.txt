@@ -88,7 +88,6 @@ target_sources(kwin PRIVATE
     decorations/decoratedwindow.cpp
     decorations/decorationbridge.cpp
     decorations/decorationpalette.cpp
-    decorations/decorations_logging.cpp
     decorations/settings.cpp
     dpmsinputeventfilter.cpp
     dwellclicker.cpp
@@ -100,7 +99,6 @@ target_sources(kwin PRIVATE
     effect/effectloader.cpp
     effect/effecttogglablestate.cpp
     effect/effectwindow.cpp
-    effect/logging.cpp
     effect/offscreeneffect.cpp
     effect/offscreenquickview.cpp
     effect/quickeffect.cpp
@@ -190,7 +188,6 @@ target_sources(kwin PRIVATE
     scripting/scriptedeffect.cpp
     scripting/scriptedquicksceneeffect.cpp
     scripting/scripting.cpp
-    scripting/scripting_logging.cpp
     scripting/scriptingutils.cpp
     scripting/shortcuthandler.cpp
     scripting/tilemodel.cpp
@@ -357,7 +354,6 @@ if (KWIN_BUILD_TABBOX)
         tabbox/clientmodel.cpp
         tabbox/switcheritem.cpp
         tabbox/tabbox.cpp
-        tabbox/tabbox_logging.cpp
         tabbox/tabboxconfig.cpp
         tabbox/tabboxhandler.cpp
         tabbox/x11_filter.cpp

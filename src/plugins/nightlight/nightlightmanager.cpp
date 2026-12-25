@@ -14,7 +14,6 @@
 #include "core/session.h"
 #include "main.h"
 #include "nightlightdbusinterface.h"
-#include "nightlightlogging.h"
 #include "nightlightsettings.h"
 #include "nightlightstate.h"
 
@@ -29,6 +28,10 @@
 #include <QDBusPendingReply>
 #include <QDBusReply>
 #include <QTimer>
+
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.sonicwin.nightlight")
 
 namespace KWin
 {
@@ -320,7 +323,7 @@ void NightLightManager::resetSlowUpdateTimers()
 
     const int diff = dateTime.msecsTo(m_next.first);
     if (diff <= 0) {
-        qCCritical(KWIN_NIGHTLIGHT) << "Error in time calculation. Deactivating Night Light.";
+        sonicCritical() << "Error in time calculation. Deactivating Night Light.";
         return;
     }
     m_slowUpdateStartTimer = std::make_unique<QTimer>();

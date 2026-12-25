@@ -10,6 +10,7 @@
 */
 
 #include "effect/effecthandler.h"
+#include <Sonic/Logging/Log>
 
 #include "config-kwin.h"
 
@@ -1161,11 +1162,11 @@ void EffectsHandler::unloadEffect(const QString &name)
         return pair.first == name;
     });
     if (it == effect_order.end()) {
-        qCDebug(KWIN_CORE) << "EffectsHandler::unloadEffect : Effect not loaded :" << name;
+        sonicDebug() << "EffectsHandler::unloadEffect : Effect not loaded :" << name;
         return;
     }
 
-    qCDebug(KWIN_CORE) << "EffectsHandler::unloadEffect : Unloading Effect :" << name;
+    sonicDebug() << "EffectsHandler::unloadEffect : Unloading Effect :" << name;
     destroyEffect((*it).second);
     effect_order.erase(it);
     effectsChanged();

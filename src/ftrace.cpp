@@ -9,9 +9,9 @@
 */
 
 #include "ftrace.h"
+#include <Sonic/Logging/Log>
 
 #include <QDBusConnection>
-#include <QDebug>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -61,7 +61,7 @@ bool FTraceLogger::open()
 
     m_file.setFileName(path);
     if (!m_file.open(QIODevice::WriteOnly)) {
-        qWarning() << "No access to trace marker file at:" << path;
+        sonicWarning() << "No access to trace marker file at:" << path;
     }
     return true;
 }
@@ -74,7 +74,7 @@ QString FTraceLogger::filePath()
 
     QFile mountsFile("/proc/mounts");
     if (!mountsFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        qWarning() << "No access to mounts file. Can not determine trace marker file location.";
+        sonicWarning() << "No access to mounts file. Can not determine trace marker file location.";
         return QString();
     }
 
@@ -106,7 +106,7 @@ QString FTraceLogger::filePath()
     }
     mountsFile.close();
     if (!markerFileInfo.exists()) {
-        qWarning() << "Could not determine trace marker file location from mounts.";
+        sonicWarning() << "Could not determine trace marker file location from mounts.";
         return QString();
     }
 

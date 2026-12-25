@@ -12,6 +12,7 @@
 #include "opengl/glshader.h"
 #include "opengl/glshadermanager.h"
 #include "utils/common.h"
+#include <Sonic/Logging/Log>
 
 namespace KWin
 {
@@ -142,7 +143,7 @@ bool IccShader::setProfile(const std::shared_ptr<IccProfile> &profile, const Col
                 A = GlLookUpTable::create(sample, lutSize);
             }
             if (it != tag->ops.end()) {
-                qCCritical(KWIN_OPENGL, "Couldn't represent ICC profile in the ICC shader!");
+                sonicCritical().noquote() << QString::asprintf("Couldn't represent ICC profile in the ICC shader!");
                 return false;
             }
         } else {

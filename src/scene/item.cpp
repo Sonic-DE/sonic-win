@@ -9,6 +9,7 @@
 #include "core/renderlayer.h"
 #include "scene/scene.h"
 #include "utils/common.h"
+#include <Sonic/Logging/Log>
 
 namespace KWin
 {
@@ -347,11 +348,11 @@ QRegion Item::paintedArea(SceneDelegate *delegate, const QRegion &region) const
 void Item::stackBefore(Item *sibling)
 {
     if (Q_UNLIKELY(!sibling)) {
-        qCDebug(KWIN_CORE) << Q_FUNC_INFO << "requires a valid sibling";
+        sonicDebug() << Q_FUNC_INFO << "requires a valid sibling";
         return;
     }
     if (Q_UNLIKELY(!sibling->parentItem() || sibling->parentItem() != parentItem())) {
-        qCDebug(KWIN_CORE) << Q_FUNC_INFO << "requires items to be siblings";
+        sonicDebug() << Q_FUNC_INFO << "requires items to be siblings";
         return;
     }
     if (Q_UNLIKELY(sibling == this)) {
@@ -375,11 +376,11 @@ void Item::stackBefore(Item *sibling)
 void Item::stackAfter(Item *sibling)
 {
     if (Q_UNLIKELY(!sibling)) {
-        qCDebug(KWIN_CORE) << Q_FUNC_INFO << "requires a valid sibling";
+        sonicDebug() << Q_FUNC_INFO << "requires a valid sibling";
         return;
     }
     if (Q_UNLIKELY(!sibling->parentItem() || sibling->parentItem() != parentItem())) {
-        qCDebug(KWIN_CORE) << Q_FUNC_INFO << "requires items to be siblings";
+        sonicDebug() << Q_FUNC_INFO << "requires items to be siblings";
         return;
     }
     if (Q_UNLIKELY(sibling == this)) {

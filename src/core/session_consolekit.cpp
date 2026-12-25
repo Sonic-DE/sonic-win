@@ -6,6 +6,7 @@
 
 #include "session_consolekit.h"
 #include "utils/common.h"
+#include <Sonic/Logging/Log>
 
 #include <QCoreApplication>
 #include <QDBusConnection>
@@ -116,19 +117,19 @@ std::unique_ptr<ConsoleKitSession> ConsoleKitSession::create()
 
     const QString sessionPath = findProcessSessionPath();
     if (sessionPath.isEmpty()) {
-        qCWarning(KWIN_CORE) << "Could not determine the active graphical session";
+        sonicWarning() << "Could not determine the active graphical session";
         return nullptr;
     }
 
     if (!activate(sessionPath)) {
-        qCWarning(KWIN_CORE, "Failed to activate %s session. Maybe another compositor is running?",
-                  qPrintable(sessionPath));
+        sonicWarning().noquote() << QString::asprintf("Failed to activate %s session. Maybe another compositor is running?",
+                                                      qPrintable(sessionPath));
         return nullptr;
     }
 
     if (!takeControl(sessionPath)) {
-        qCWarning(KWIN_CORE, "Failed to take control of %s session. Maybe another compositor is running?",
-                  qPrintable(sessionPath));
+        sonicWarning().noquote() << QString::asprintf("Failed to take control of %s session. Maybe another compositor is running?",
+                                                      qPrintable(sessionPath));
         return nullptr;
     }
 
@@ -175,8 +176,8 @@ int ConsoleKitSession::openRestricted(const QString &fileName)
 
     const QDBusMessage reply = QDBusConnection::systemBus().call(message);
     if (reply.type() == QDBusMessage::ErrorMessage) {
-        qCDebug(KWIN_CORE, "Failed to open %s device (%s)",
-                qPrintable(fileName), qPrintable(reply.errorMessage()));
+        sonicDebug().noquote() << QString::asprintf("Failed to open %s device (%s)",
+                                                    qPrintable(fileName), qPrintable(reply.errorMessage()));
         return -1;
     }
 
@@ -226,7 +227,7 @@ FileDescriptor ConsoleKitSession::delaySleep(const QString &reason)
 
     const QDBusMessage reply = QDBusConnection::systemBus().call(message);
     if (reply.type() == QDBusMessage::ErrorMessage) {
-        qCWarning(KWIN_CORE, "Failed to delay sleep: %s", qPrintable(reply.errorMessage()));
+        sonicWarning().noquote() << QString::asprintf("Failed to delay sleep: %s", qPrintable(reply.errorMessage()));
         return FileDescriptor{};
     }
     const QDBusUnixFileDescriptor descriptor = reply.arguments().constFirst().value<QDBusUnixFileDescriptor>();
@@ -275,15 +276,15 @@ bool ConsoleKitSession::initialize()
     seatReply.waitForFinished();
 
     if (activeReply.isError()) {
-        qCWarning(KWIN_CORE) << "Failed to query active session property:" << activeReply.error();
+        sonicWarning() << "Failed to query active session property:" << activeReply.error();
         return false;
     }
     if (terminalReply.isError()) {
-        qCWarning(KWIN_CORE) << "Failed to query VTNr session property:" << terminalReply.error();
+        sonicWarning() << "Failed to query VTNr session property:" << terminalReply.error();
         return false;
     }
     if (seatReply.isError()) {
-        qCWarning(KWIN_CORE) << "Failed to query Seat session property:" << seatReply.error();
+        sonicWarning() << "Failed to query Seat session property:" << seatReply.error();
         return false;
     }
 

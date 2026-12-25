@@ -11,6 +11,7 @@
 */
 // own
 #include "workspace.h"
+#include <Sonic/Logging/Log>
 // kwin libs
 #include "opengl/glplatform.h"
 // kwin
@@ -334,7 +335,7 @@ void Workspace::initializeX11()
 
         Xcb::Tree tree(kwinApp()->x11RootWindow());
         if (tree.isNull()) {
-            qCCritical(KWIN_CORE) << "Failed to query X11 root window children, some windows may be unmanaged";
+            sonicCritical() << "Failed to query X11 root window children, some windows may be unmanaged";
         } else {
             // Begin updates blocker block
             StackingUpdatesBlocker blocker(this);
@@ -576,7 +577,7 @@ void Workspace::updateOutputConfiguration()
         }
     } while (error == OutputConfigurationError::TooManyEnabledOutputs && !toEnable.isEmpty());
 
-    qCCritical(KWIN_CORE, "Applying output configuration failed!");
+    sonicCritical().noquote() << QString::asprintf("Applying output configuration failed!");
     setFallbackOutputOrder();
 }
 
@@ -904,7 +905,7 @@ void Workspace::reconfigure()
 
 void Workspace::slotReconfigure()
 {
-    qCDebug(KWIN_CORE) << "Workspace::slotReconfigure()";
+    sonicDebug() << "Workspace::slotReconfigure()";
     reconfigureTimer.stop();
 
     bool borderlessMaximizedWindows = options->borderlessMaximizedWindows();
@@ -2223,7 +2224,7 @@ void Workspace::rearrange()
         // this is a violation to EWMH, as KWin just ignores the strut
         for (const Output *output : std::as_const(m_outputs)) {
             if (!r.intersects(output->geometry())) {
-                qCDebug(KWIN_CORE) << "Adjusted client area would exclude a complete screen, ignore";
+                sonicDebug() << "Adjusted client area would exclude a complete screen, ignore";
                 r = m_geometry;
                 break;
             }

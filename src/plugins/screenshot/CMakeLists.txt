@@ -19,10 +19,3 @@ target_link_libraries(screenshot PRIVATE
 
     Qt::DBus
 )
-
-ecm_qt_declare_logging_category(screenshot
-    HEADER screenshotlogging.h
-    IDENTIFIER KWIN_SCREENSHOT
-    CATEGORY_NAME kwin_effect_screenshot
-    DEFAULT_SEVERITY Warning
-)

@@ -15,6 +15,7 @@
 #include "gltexture.h"
 #include "glutils.h"
 #include "utils/common.h"
+#include <Sonic/Logging/Log>
 
 namespace KWin
 {
@@ -93,7 +94,7 @@ GLFramebuffer::GLFramebuffer(GLTexture *colorAttachment, Attachment attachment)
 
     if (status != GL_FRAMEBUFFER_COMPLETE) {
         // We have an incomplete framebuffer, consider it invalid
-        qCCritical(KWIN_OPENGL) << "Invalid framebuffer status: " << formatFramebufferStatus(status);
+        sonicCritical() << "Invalid framebuffer status: " << formatFramebufferStatus(status);
         glDeleteFramebuffers(1, &m_handle);
         return;
     }
@@ -113,7 +114,7 @@ GLFramebuffer::GLFramebuffer(GLuint handle, const QSize &size)
 GLFramebuffer::~GLFramebuffer()
 {
     if (!OpenGlContext::currentContext()) {
-        qCWarning(KWIN_OPENGL, "Could not delete framebuffer because no context is current");
+        sonicWarning().noquote() << QString::asprintf("Could not delete framebuffer because no context is current");
         return;
     }
     if (!m_foreign && m_valid) {
@@ -130,7 +131,7 @@ GLFramebuffer::~GLFramebuffer()
 bool GLFramebuffer::bind()
 {
     if (!valid()) {
-        qCCritical(KWIN_OPENGL) << "Can't enable invalid framebuffer object!";
+        sonicCritical() << "Can't enable invalid framebuffer object!";
         return false;
     }
 

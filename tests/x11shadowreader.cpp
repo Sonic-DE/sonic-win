@@ -7,12 +7,15 @@
 
 #include <QApplication>
 #include <QCommandLineParser>
-#include <QDebug>
 #include <QFormLayout>
 #include <QLabel>
 #include <QVBoxLayout>
 #include <QWidget>
 #include <private/qtx11extras_p.h>
+
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.sonicwin.tests.x11shadowreader")
 
 static QList<uint32_t> readShadow(quint32 windowId)
 {
@@ -27,10 +30,10 @@ static QList<uint32_t> readShadow(quint32 windowId)
                 ret << shadow[i];
             }
         } else {
-            qDebug() << "!!!! no shadow";
+            sonicDebug() << "!!!! no shadow";
         }
     } else {
-        qDebug() << "!!!! no window";
+        sonicDebug() << "!!!! no window";
     }
     return ret;
 }
@@ -91,16 +94,16 @@ int main(int argc, char **argv)
     bool ok = false;
     const auto shadow = readShadow(parser.positionalArguments().constFirst().toULongLong(&ok, 16));
     if (!ok) {
-        qDebug() << "!!! Failed to read window id";
+        sonicDebug() << "!!! Failed to read window id";
         return 1;
     }
     if (shadow.isEmpty()) {
-        qDebug() << "!!!! Read shadow failed";
+        sonicDebug() << "!!!! Read shadow failed";
         return 1;
     }
     const auto pixmaps = getPixmaps(shadow);
     if (pixmaps.isEmpty()) {
-        qDebug() << "!!!! Read pixmap failed";
+        sonicDebug() << "!!!! Read pixmap failed";
         return 1;
     }
 

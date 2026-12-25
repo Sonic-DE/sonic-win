@@ -13,6 +13,7 @@
 #include "main.h"
 #include "scene/workspacescene.h"
 #include "utils/common.h"
+#include <Sonic/Logging/Log>
 
 #include "opengl/glplatform.h"
 #include "platformsupport/scenes/opengl/openglbackend.h"
@@ -93,18 +94,18 @@ bool X11SyncObject::finish()
     glGetSynciv(m_sync, GL_SYNC_STATUS, 1, nullptr, &value);
 
     if (value != GL_SIGNALED) {
-        qCDebug(KWIN_CORE) << "Waiting for X fence to finish";
+        sonicDebug() << "Waiting for X fence to finish";
 
         // Wait for the fence to become signaled with a one second timeout
         const GLenum result = glClientWaitSync(m_sync, 0, 1000000000);
 
         switch (result) {
         case GL_TIMEOUT_EXPIRED:
-            qCWarning(KWIN_CORE) << "Timeout while waiting for X fence";
+            sonicWarning() << "Timeout while waiting for X fence";
             return false;
 
         case GL_WAIT_FAILED:
-            qCWarning(KWIN_CORE) << "glClientWaitSync() failed";
+            sonicWarning() << "glClientWaitSync() failed";
             return false;
         }
     }
@@ -153,10 +154,10 @@ X11SyncManager *X11SyncManager::create(RenderBackend *backend)
         const QString useExplicitSync = qEnvironmentVariable("KWIN_EXPLICIT_SYNC");
 
         if (useExplicitSync != QLatin1String("0")) {
-            qCDebug(KWIN_CORE) << "Initializing fences for synchronization with the X command stream";
+            sonicDebug() << "Initializing fences for synchronization with the X command stream";
             return new X11SyncManager;
         } else {
-            qCDebug(KWIN_CORE) << "Explicit synchronization with the X command stream disabled by environment variable";
+            sonicDebug() << "Explicit synchronization with the X command stream disabled by environment variable";
         }
     }
     return nullptr;

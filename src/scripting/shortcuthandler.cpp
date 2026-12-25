@@ -6,6 +6,7 @@
 
 #include "shortcuthandler.h"
 #include "utils/common.h"
+#include <Sonic/Logging/Log>
 
 #include <KGlobalAccel>
 
@@ -26,11 +27,11 @@ void ShortcutHandler::classBegin()
 void ShortcutHandler::componentComplete()
 {
     if (m_name.isEmpty()) {
-        qCWarning(KWIN_CORE) << "ShortcutHandler.name is required";
+        sonicWarning() << "ShortcutHandler.name is required";
         return;
     }
     if (m_text.isEmpty()) {
-        qCWarning(KWIN_CORE) << "ShortcutHandler.text is required";
+        sonicWarning() << "ShortcutHandler.text is required";
         return;
     }
 
@@ -49,7 +50,7 @@ QString ShortcutHandler::name() const
 void ShortcutHandler::setName(const QString &name)
 {
     if (m_action) {
-        qCWarning(KWIN_CORE) << "ShortcutHandler.name cannot be changed";
+        sonicWarning() << "ShortcutHandler.name cannot be changed";
         return;
     }
     if (m_name != name) {
@@ -82,7 +83,7 @@ QVariant ShortcutHandler::sequence() const
 void ShortcutHandler::setSequence(const QVariant &sequence)
 {
     if (m_action) {
-        qCWarning(KWIN_CORE) << "ShortcutHandler.sequence cannot be changed";
+        sonicWarning() << "ShortcutHandler.sequence cannot be changed";
         return;
     }
     if (m_userSequence != sequence) {

@@ -9,6 +9,7 @@
 */
 // own
 #include "x11window.h"
+#include <Sonic/Logging/Log>
 // kwin
 #include "core/output.h"
 #if KWIN_BUILD_ACTIVITIES
@@ -42,7 +43,6 @@
 #include <KX11Extras>
 // Qt
 #include <QApplication>
-#include <QDebug>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -214,7 +214,7 @@ void X11DecorationRenderer::render(const QRegion &region)
             format = QImage::Format_ARGB32_Premultiplied;
             break;
         default:
-            qCCritical(KWIN_CORE) << "Unsupported client depth" << depth;
+            sonicCritical() << "Unsupported client depth" << depth;
             format = QImage::Format_ARGB32_Premultiplied;
             break;
         };
@@ -943,10 +943,10 @@ bool X11Window::manage(xcb_window_t w, bool isMapped)
     }
     if (!placementDone) {
         // Placement needs to be after setting size
-        qCDebug(KWIN_CORE) << "  Before placement - window pos:" << pos() << "frameGeometry:" << frameGeometry();
+        sonicDebug() << "  Before placement - window pos:" << pos() << "frameGeometry:" << frameGeometry();
         workspace()->placement()->place(this, area);
         // The client may have been moved to another screen, update placement area.
-        qCDebug(KWIN_CORE) << "  After placement - window pos:" << pos() << "frameGeometry:" << frameGeometry() << "output:" << output();
+        sonicDebug() << "  After placement - window pos:" << pos() << "frameGeometry:" << frameGeometry() << "output:" << output();
         area = workspace()->clientArea(PlacementArea, this, moveResizeOutput());
         dontKeepInArea = true;
         placementDone = true;
@@ -2066,7 +2066,7 @@ void X11Window::closeWindow()
  */
 void X11Window::killWindow()
 {
-    qCDebug(KWIN_CORE) << "X11Window::killWindow():" << window();
+    sonicDebug() << "X11Window::killWindow():" << window();
     if (isUnmanaged()) {
         xcb_kill_client(kwinApp()->x11Connection(), window());
     } else {
@@ -2094,14 +2094,14 @@ void X11Window::pingWindow()
     ping_timer = new QTimer(this);
     connect(ping_timer, &QTimer::timeout, this, [this]() {
         if (unresponsive()) {
-            qCDebug(KWIN_CORE) << "Final ping timeout, asking to kill:" << caption();
+            sonicDebug() << "Final ping timeout, asking to kill:" << caption();
             ping_timer->deleteLater();
             ping_timer = nullptr;
             killProcess(true, m_pingTimestamp);
             return;
         }
 
-        qCDebug(KWIN_CORE) << "First ping timeout:" << caption();
+        sonicDebug() << "First ping timeout:" << caption();
 
         setUnresponsive(true);
         ping_timer->start();
@@ -2140,7 +2140,7 @@ void X11Window::killProcess(bool ask, xcb_timestamp_t timestamp)
     if (pid <= 0 || clientMachine()->hostName().isEmpty()) { // Needed properties missing
         return;
     }
-    qCDebug(KWIN_CORE) << "Kill process:" << pid << "(" << clientMachine()->hostName() << ")";
+    sonicDebug() << "Kill process:" << pid << "(" << clientMachine()->hostName() << ")";
     if (!ask) {
         if (!clientMachine()->isLocal()) {
             QStringList lst;
@@ -2289,7 +2289,7 @@ bool X11Window::takeFocus()
                                                                window(), XCB_TIME_CURRENT_TIME);
         UniqueCPtr<xcb_generic_error_t> error(xcb_request_check(kwinApp()->x11Connection(), cookie));
         if (error) {
-            qCWarning(KWIN_CORE, "Failed to focus 0x%x (error %d)", window(), error->error_code);
+            sonicWarning().noquote() << QString::asprintf("Failed to focus 0x%x (error %d)", window(), error->error_code);
             return false;
         }
     } else {
@@ -3389,7 +3389,7 @@ xcb_window_t X11Window::verifyTransientFor(xcb_window_t new_transient_for, bool 
     }
     if (new_transient_for == window()) { // pointing to self
         // also fix the property itself
-        qCWarning(KWIN_CORE) << "Client " << this << " has WM_TRANSIENT_FOR poiting to itself.";
+        sonicWarning() << "Client " << this << " has WM_TRANSIENT_FOR poiting to itself.";
         new_property_value = new_transient_for = kwinApp()->x11RootWindow();
     }
     //  The transient_for window may be embedded in another application,
@@ -3407,8 +3407,8 @@ xcb_window_t X11Window::verifyTransientFor(xcb_window_t new_transient_for, bool 
     }
     if (X11Window *new_transient_for_client = workspace()->findClient(Predicate::WindowMatch, new_transient_for)) {
         if (new_transient_for != before_search) {
-            qCDebug(KWIN_CORE) << "Client " << this << " has WM_TRANSIENT_FOR poiting to non-toplevel window "
-                               << before_search << ", child of " << new_transient_for_client << ", adjusting.";
+            sonicDebug() << "Client " << this << " has WM_TRANSIENT_FOR poiting to non-toplevel window "
+                         << before_search << ", child of " << new_transient_for_client << ", adjusting.";
             new_property_value = new_transient_for; // also fix the property
         }
     } else {
@@ -3426,7 +3426,7 @@ xcb_window_t X11Window::verifyTransientFor(xcb_window_t new_transient_for, bool 
         }
         loop_pos = pos->m_transientForId;
         if (--count == 0 || pos == this) {
-            qCWarning(KWIN_CORE) << "Client " << this << " caused WM_TRANSIENT_FOR loop.";
+            sonicWarning() << "Client " << this << " caused WM_TRANSIENT_FOR loop.";
             new_transient_for = kwinApp()->x11RootWindow();
         }
     }
@@ -4053,7 +4053,7 @@ void X11Window::configureRequest(int value_mask, qreal rx, qreal ry, qreal rw, q
 
     // "maximized" is a user setting -> we do not allow the client to resize itself
     // away from this & against the users explicit wish
-    qCDebug(KWIN_CORE) << this << bool(value_mask & configureGeometryMask) << bool(requestedMaximizeMode() & MaximizeVertical) << bool(requestedMaximizeMode() & MaximizeHorizontal);
+    sonicDebug() << this << bool(value_mask & configureGeometryMask) << bool(requestedMaximizeMode() & MaximizeVertical) << bool(requestedMaximizeMode() & MaximizeHorizontal);
 
     // we want to (partially) ignore the request when the window is somehow maximized or quicktiled
     bool ignore = !app_noborder && (requestedQuickTileMode() != QuickTileMode(QuickTileFlag::None) || requestedMaximizeMode() != MaximizeRestore);
@@ -4083,11 +4083,11 @@ void X11Window::configureRequest(int value_mask, qreal rx, qreal ry, qreal rw, q
     }
 
     if (ignore) {
-        qCDebug(KWIN_CORE) << "DENIED";
+        sonicDebug() << "DENIED";
         return; // nothing to (left) to do for use - bugs #158974, #252314, #321491
     }
 
-    qCDebug(KWIN_CORE) << "PERMITTED" << this << bool(value_mask & configureGeometryMask);
+    sonicDebug() << "PERMITTED" << this << bool(value_mask & configureGeometryMask);
 
     if (gravity == 0) { // default (nonsense) value for the argument
         gravity = m_geometryHints.windowGravity();
@@ -4178,7 +4178,7 @@ QRectF X11Window::resizeWithChecks(const QRectF &geometry, qreal w, qreal h, xcb
     Q_ASSERT(!shade_geometry_change);
     if (isShade()) {
         if (h == borderTop() + borderBottom()) {
-            qCWarning(KWIN_CORE) << "Shaded geometry passed for size:";
+            sonicWarning() << "Shaded geometry passed for size:";
         }
     }
     qreal newx = geometry.x();
@@ -4382,7 +4382,7 @@ void X11Window::moveResizeInternal(const QRectF &rect, MoveResizeMode mode)
     // for example using X11Window::clientSize()
 
     if (isUnmanaged()) {
-        qCWarning(KWIN_CORE) << "Cannot move or resize unmanaged window" << this;
+        sonicWarning() << "Cannot move or resize unmanaged window" << this;
         return;
     }
 
@@ -4392,7 +4392,7 @@ void X11Window::moveResizeInternal(const QRectF &rect, MoveResizeMode mode)
         ; // nothing
     } else if (isShade()) {
         if (frameGeometry.height() == borderTop() + borderBottom()) {
-            qCDebug(KWIN_CORE) << "Shaded geometry passed for size:";
+            sonicDebug() << "Shaded geometry passed for size:";
         } else {
             clientGeometry = nextFrameRectToClientRect(frameGeometry);
             frameGeometry.setHeight(borderTop() + borderBottom());
@@ -4494,7 +4494,7 @@ static bool changeMaximizeRecursion = false;
 void X11Window::maximize(MaximizeMode mode, const QRectF &restore)
 {
     if (isUnmanaged()) {
-        qCWarning(KWIN_CORE) << "Cannot change maximized state of unmanaged window" << this;
+        sonicWarning() << "Cannot change maximized state of unmanaged window" << this;
         return;
     }
 
@@ -4759,12 +4759,12 @@ void X11Window::updateFullscreenMonitors(NETFullscreenMonitors topology)
 {
     const int outputCount = workspace()->outputs().count();
 
-    //    qDebug() << "incoming request with top: " << topology.top << " bottom: " << topology.bottom
+    //    sonicDebug() << "incoming request with top: " << topology.top << " bottom: " << topology.bottom
     //                   << " left: " << topology.left << " right: " << topology.right
     //                   << ", we have: " << nscreens << " screens.";
 
     if (topology.top >= outputCount || topology.bottom >= outputCount || topology.left >= outputCount || topology.right >= outputCount) {
-        qCWarning(KWIN_CORE) << "fullscreenMonitors update failed. request higher than number of screens.";
+        sonicWarning() << "fullscreenMonitors update failed. request higher than number of screens.";
         return;
     }
 
@@ -5191,7 +5191,7 @@ xcb_timestamp_t X11Window::readUserTimeMapTimestamp(const KStartupInfoId *asn_id
                                                     bool session) const
 {
     xcb_timestamp_t time = info->userTime();
-    // qDebug() << "User timestamp, initial:" << time;
+    // sonicDebug() << "User timestamp, initial:" << time;
     //^^ this deadlocks kwin --replace sometimes.
 
     // newer ASN timestamp always replaces user timestamp, unless user timestamp is 0
@@ -5202,7 +5202,7 @@ xcb_timestamp_t X11Window::readUserTimeMapTimestamp(const KStartupInfoId *asn_id
             time = asn_id->timestamp();
         }
     }
-    qCDebug(KWIN_CORE) << "User timestamp, ASN:" << time;
+    sonicDebug() << "User timestamp, ASN:" << time;
     if (time == -1U) {
         // The window doesn't have any timestamp.
         // If it's the first window for its application
@@ -5246,7 +5246,7 @@ xcb_timestamp_t X11Window::readUserTimeMapTimestamp(const KStartupInfoId *asn_id
             }
             // don't refuse if focus stealing prevention is turned off
             if (!first_window && rules()->checkFSP(options->focusStealingPreventionLevel()) > 0) {
-                qCDebug(KWIN_CORE) << "User timestamp, already exists:" << 0;
+                sonicDebug() << "User timestamp, already exists:" << 0;
                 return 0; // refuse activation
             }
         }
@@ -5264,7 +5264,7 @@ xcb_timestamp_t X11Window::readUserTimeMapTimestamp(const KStartupInfoId *asn_id
         }
         time = readUserCreationTime();
     }
-    qCDebug(KWIN_CORE) << "User timestamp, final:" << this << ":" << time;
+    sonicDebug() << "User timestamp, final:" << this << ":" << time;
     return time;
 }
 
@@ -5397,7 +5397,7 @@ bool X11Window::allowWindowActivation(xcb_timestamp_t time, bool focus_in)
     // No active window, it's ok to pass focus
     // NOTICE that extreme protection needs to be handled before to allow protection on unmanged windows
     if (ac == nullptr || ac->isDesktop()) {
-        qCDebug(KWIN_CORE) << "Activation: No window active, allowing";
+        sonicDebug() << "Activation: No window active, allowing";
         return true; // no active window -> always allow
     }
 
@@ -5406,7 +5406,7 @@ bool X11Window::allowWindowActivation(xcb_timestamp_t time, bool focus_in)
     // Unconditionally allow intra-window passing around for lower stealing protections
     // unless the active window has High interest
     if (Window::belongToSameApplication(window, ac, Window::SameApplicationCheck::RelaxedForActive) && protection < FSP::High) {
-        qCDebug(KWIN_CORE) << "Activation: Belongs to active application";
+        sonicDebug() << "Activation: Belongs to active application";
         return true;
     }
 
@@ -5416,7 +5416,7 @@ bool X11Window::allowWindowActivation(xcb_timestamp_t time, bool focus_in)
     }
 
     if (time == -1U) { // no time known
-        qCDebug(KWIN_CORE) << "Activation: No timestamp at all";
+        sonicDebug() << "Activation: No timestamp at all";
         // Only allow for Low protection unless active window has High interest in focus
         if (level < FSP::Medium && protection < FSP::High) {
             return true;
@@ -5429,8 +5429,8 @@ bool X11Window::allowWindowActivation(xcb_timestamp_t time, bool focus_in)
 
     // Low or medium FSP, usertime comparism is possible
     const xcb_timestamp_t user_time = ac->userTime();
-    qCDebug(KWIN_CORE) << "Activation, compared:" << window << ":" << time << ":" << user_time
-                       << ":" << (NET::timestampCompare(time, user_time) >= 0);
+    sonicDebug() << "Activation, compared:" << window << ":" << time << ":" << user_time
+                 << ":" << (NET::timestampCompare(time, user_time) >= 0);
     return NET::timestampCompare(time, user_time) >= 0; // time >= user_time
 }
 

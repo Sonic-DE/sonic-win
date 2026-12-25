@@ -17,13 +17,13 @@
 #include "gesturehandler.h"
 #include "screenedgehandler.h"
 #include "scriptedquicksceneeffect.h"
-#include "scripting_logging.h"
 #include "scriptingutils.h"
 #include "shortcuthandler.h"
 #include "virtualdesktopmodel.h"
 #include "windowmodel.h"
 #include "windowthumbnailitem.h"
 #include "workspace_wrapper.h"
+#include <Sonic/Logging/Log>
 
 #include "core/output.h"
 #include "input.h"
@@ -43,7 +43,6 @@
 // Qt
 #include <QDBusConnection>
 #include <QDBusPendingCallWatcher>
-#include <QDebug>
 #include <QFutureWatcher>
 #include <QMenu>
 #include <QQmlContext>
@@ -275,9 +274,9 @@ void KWin::Script::slotScriptLoadedFromFile()
 
     result = m_engine->evaluate(QString::fromUtf8(watcher->result()), fileName());
     if (result.isError()) {
-        qCWarning(KWIN_SCRIPTING, "%s:%d: error: %s", qPrintable(fileName()),
-                  result.property(QStringLiteral("lineNumber")).toInt(),
-                  qPrintable(result.property(QStringLiteral("message")).toString()));
+        sonicWarning().noquote() << QString::asprintf("%s:%d: error: %s", qPrintable(fileName()),
+                                                      result.property(QStringLiteral("lineNumber")).toInt(),
+                                                      qPrintable(result.property(QStringLiteral("message")).toString()));
         deleteLater();
     }
 
@@ -358,7 +357,7 @@ void KWin::Script::callDBus(const QString &service, const QString &path, const Q
         self->deleteLater();
 
         if (self->isError()) {
-            qCWarning(KWIN_SCRIPTING) << "Received D-Bus message is error:" << self->error().message();
+            sonicWarning() << "Received D-Bus message is error:" << self->error().message();
             return;
         }
 
@@ -590,7 +589,7 @@ void KWin::DeclarativeScript::run()
 void KWin::DeclarativeScript::createComponent()
 {
     if (m_component->isError()) {
-        qCWarning(KWIN_SCRIPTING) << "Component failed to load: " << m_component->errors();
+        sonicWarning() << "Component failed to load: " << m_component->errors();
     } else {
         if (QObject *object = m_component->create(m_context)) {
             object->setParent(this);
@@ -737,7 +736,7 @@ LoadScriptList KWin::Scripting::queryScriptsToLoad()
             const QString relScriptPath = scriptFolder + pluginName + QLatin1String("/contents/") + (javaScript ? QLatin1String("code/main.js") : QLatin1String("ui/main.qml"));
             const QString file = QStandardPaths::locate(QStandardPaths::GenericDataLocation, relScriptPath);
             if (file.isEmpty()) {
-                qCDebug(KWIN_SCRIPTING) << "Could not find script file for " << pluginName;
+                sonicDebug() << "Could not find script file for " << pluginName;
                 continue;
             }
             scriptsToLoad << qMakePair(javaScript, qMakePair(file, pluginName));

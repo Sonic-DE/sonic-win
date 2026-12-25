@@ -8,6 +8,7 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 #include "main.h"
+#include <Sonic/Logging/Log>
 
 #include "config-kwin.h"
 
@@ -441,12 +442,12 @@ bool Application::dispatchEvent(xcb_generic_event_t *event)
                 if (errorName.isEmpty()) {
                     errorName = QByteArrayLiteral("Unknown");
                 }
-                qCWarning(KWIN_CORE, "XCB error: %d (%s), sequence: %d, resource id: %d, major code: %d (%s), minor code: %d (%s)",
-                          int(error->error_code), errorName.constData(),
-                          int(error->sequence), int(error->resource_id),
-                          int(error->major_code), extension.name.constData(),
-                          int(error->minor_code),
-                          extension.opCodes.size() > error->minor_code ? extension.opCodes.at(error->minor_code).constData() : "Unknown");
+                sonicWarning().noquote() << QString::asprintf("XCB error: %d (%s), sequence: %d, resource id: %d, major code: %d (%s), minor code: %d (%s)",
+                                                              int(error->error_code), errorName.constData(),
+                                                              int(error->sequence), int(error->resource_id),
+                                                              int(error->major_code), extension.name.constData(),
+                                                              int(error->minor_code),
+                                                              extension.opCodes.size() > error->minor_code ? extension.opCodes.at(error->minor_code).constData() : "Unknown");
                 return true;
             }
         }

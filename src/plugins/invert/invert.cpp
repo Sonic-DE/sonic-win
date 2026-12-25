@@ -21,7 +21,7 @@
 
 #include <QMatrix4x4>
 
-Q_LOGGING_CATEGORY(KWIN_INVERT, "kwin_effect_invert", QtWarningMsg)
+#include <Sonic/Logging/Log>
 
 static void ensureResources()
 {
@@ -99,7 +99,7 @@ bool InvertEffect::loadData()
 
     m_shader = ShaderManager::instance()->generateShaderFromFile(ShaderTrait::MapTexture, QString(), QStringLiteral(":/effects/invert/shaders/invert.frag"));
     if (!m_shader->isValid()) {
-        qCCritical(KWIN_INVERT) << "The shader failed to load!";
+        sonicCritical() << "The shader failed to load!";
         return false;
     }
 

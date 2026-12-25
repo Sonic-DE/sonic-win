@@ -5,6 +5,7 @@
 */
 
 #include "core/gbmgraphicsbufferallocator.h"
+#include <Sonic/Logging/Log>
 
 #include "config-kwin.h"
 
@@ -33,7 +34,7 @@ static inline std::optional<DmaBufAttributes> dmaBufAttributesForBo(gbm_bo *bo)
     for (int i = 0; i < attributes.planeCount; ++i) {
         attributes.fd[i] = FileDescriptor{gbm_bo_get_fd_for_plane(bo, i)};
         if (!attributes.fd[i].isValid()) {
-            qWarning() << "gbm_bo_get_fd_for_plane() failed:" << strerror(errno);
+            sonicWarning() << "gbm_bo_get_fd_for_plane() failed:" << strerror(errno);
             return std::nullopt;
         }
         attributes.offset[i] = gbm_bo_get_offset(bo, i);
@@ -46,7 +47,7 @@ static inline std::optional<DmaBufAttributes> dmaBufAttributesForBo(gbm_bo *bo)
 
     attributes.fd[0] = FileDescriptor{gbm_bo_get_fd(bo)};
     if (!attributes.fd[0].isValid()) {
-        qWarning() << "gbm_bo_get_fd() failed:" << strerror(errno);
+        sonicWarning() << "gbm_bo_get_fd() failed:" << strerror(errno);
         return std::nullopt;
     }
     attributes.offset[0] = gbm_bo_get_offset(bo, 0);
@@ -126,13 +127,13 @@ static GraphicsBuffer *allocateDumb(gbm_device *device, const GraphicsBufferOpti
     createArgs.width = uint32_t(options.size.width());
     createArgs.bpp = 32;
     if (drmIoctl(gbm_device_get_fd(device), DRM_IOCTL_MODE_CREATE_DUMB, &createArgs) != 0) {
-        qCWarning(KWIN_CORE) << "DRM_IOCTL_MODE_CREATE_DUMB failed:" << strerror(errno);
+        sonicWarning() << "DRM_IOCTL_MODE_CREATE_DUMB failed:" << strerror(errno);
         return nullptr;
     }
 
     int primeFd;
     if (drmPrimeHandleToFD(gbm_device_get_fd(device), createArgs.handle, DRM_CLOEXEC, &primeFd) != 0) {
-        qCWarning(KWIN_CORE) << "drmPrimeHandleToFD() failed:" << strerror(errno);
+        sonicWarning() << "drmPrimeHandleToFD() failed:" << strerror(errno);
         drm_mode_destroy_dumb destroyArgs{
             .handle = createArgs.handle,
         };
@@ -305,13 +306,13 @@ GraphicsBuffer::Map DumbGraphicsBuffer::map(MapFlags flags)
         drm_mode_map_dumb mapArgs{};
         mapArgs.handle = m_handle;
         if (drmIoctl(m_drmFd, DRM_IOCTL_MODE_MAP_DUMB, &mapArgs) != 0) {
-            qCWarning(KWIN_CORE) << "DRM_IOCTL_MODE_MAP_DUMB failed:" << strerror(errno);
+            sonicWarning() << "DRM_IOCTL_MODE_MAP_DUMB failed:" << strerror(errno);
             return {};
         }
 
         void *address = mmap(nullptr, m_size, PROT_READ | PROT_WRITE, MAP_SHARED, m_drmFd, mapArgs.offset);
         if (address == MAP_FAILED) {
-            qCWarning(KWIN_CORE) << "mmap() failed:" << strerror(errno);
+            sonicWarning() << "mmap() failed:" << strerror(errno);
             return {};
         }
 

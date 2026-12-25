@@ -8,7 +8,6 @@ target_sources(kdecorationprivatedeclarative PRIVATE
     previewsettings.cpp
     buttonsmodel.cpp
     ../../../decorations/decorationpalette.cpp
-    ../../../decorations/decorations_logging.cpp
     types.h
 )
 
@@ -21,6 +20,7 @@ target_link_libraries(kdecorationprivatedeclarative PRIVATE
     KF6::KCMUtils
     KF6::I18n
     KF6::Service
+    Sonic::Logging
 )
 
 ecm_finalize_qml_module(kdecorationprivatedeclarative)

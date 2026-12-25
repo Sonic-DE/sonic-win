@@ -24,6 +24,7 @@
 //////////////////////////////////////////////////////////////////////////////
 
 #include "config-kwin.h"
+#include <Sonic/Logging/Log>
 
 #include "core/output.h"
 #include "cursor.h"
@@ -386,7 +387,7 @@ void UserActionsMenu::showHideActivityMenu()
         return;
     }
     const QStringList &openActivities_ = Workspace::self()->activities()->all();
-    qCDebug(KWIN_CORE) << "activities:" << openActivities_.size();
+    sonicDebug() << "activities:" << openActivities_.size();
     if (openActivities_.size() < 2) {
         delete m_activityMenu;
         m_activityMenu = nullptr;

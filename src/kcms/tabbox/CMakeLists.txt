@@ -29,6 +29,7 @@ target_link_libraries(kcm_kwintabbox_x11
     KF6::XmlGui # For kkeysequencewidget
     KF6::WidgetsAddons
     XCB::XCB
+    Sonic::Logging
 )
 
 ########### install files ###############

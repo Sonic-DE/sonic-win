@@ -6,6 +6,7 @@
 
 #include "utils/svgcursorreader.h"
 #include "utils/common.h"
+#include <Sonic/Logging/Log>
 
 #include <QDir>
 #include <QFile>
@@ -114,7 +115,7 @@ QList<CursorSprite> SvgCursorReader::load(const QString &containerPath, int desi
     const QString metadataFilePath = containerDir.filePath(QStringLiteral("metadata.json"));
     const auto metadata = SvgCursorMetaData::parse(metadataFilePath);
     if (!metadata.has_value()) {
-        qCWarning(KWIN_CORE) << "Failed to parse" << metadataFilePath;
+        sonicWarning() << "Failed to parse" << metadataFilePath;
         return {};
     }
 
@@ -125,7 +126,7 @@ QList<CursorSprite> SvgCursorReader::load(const QString &containerPath, int desi
 
         QSvgRenderer renderer(filePath);
         if (!renderer.isValid()) {
-            qCWarning(KWIN_CORE) << "Failed to render" << filePath;
+            sonicWarning() << "Failed to render" << filePath;
             return {};
         }
 

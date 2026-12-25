@@ -12,7 +12,6 @@
 #include "utils/xcbutils.h"
 // Qt
 #include <QApplication>
-#include <QLoggingCategory>
 #include <QSignalSpy>
 #include <QTest>
 #include <private/qtx11extras_p.h>
@@ -23,8 +22,6 @@
 #include <sys/socket.h>
 #include <sys/types.h>
 #include <unistd.h>
-
-Q_LOGGING_CATEGORY(KWIN_CORE, "kwin_core")
 
 using namespace KWin;
 

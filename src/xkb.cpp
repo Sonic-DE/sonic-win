@@ -10,6 +10,7 @@
 #include "dbusproperties_interface.h"
 #include "utils/c_ptr.h"
 #include "utils/common.h"
+#include <Sonic/Logging/Log>
 // frameworks
 #include <KConfigGroup>
 // Qt
@@ -33,8 +34,6 @@
 #ifndef XKB_LED_NAME_KANA
 #define XKB_LED_NAME_KANA "Kana"
 #endif
-
-Q_LOGGING_CATEGORY(KWIN_XKB, "kwin_xkbcommon", QtWarningMsg)
 
 /* The offset between KEY_* numbering, and keycodes in the XKB evdev
  * dataset. */
@@ -416,18 +415,18 @@ static void xkbLogHandler(xkb_context *context, xkb_log_level priority, const ch
     }
     switch (priority) {
     case XKB_LOG_LEVEL_DEBUG:
-        qCDebug(KWIN_XKB, "XKB: %.*s", length, buf);
+        sonicDebug().noquote() << QString::asprintf("XKB: %.*s", length, buf);
         break;
     case XKB_LOG_LEVEL_INFO:
-        qCInfo(KWIN_XKB, "XKB: %.*s", length, buf);
+        sonicInfo().noquote() << QString::asprintf("XKB: %.*s", length, buf);
         break;
     case XKB_LOG_LEVEL_WARNING:
-        qCWarning(KWIN_XKB, "XKB: %.*s", length, buf);
+        sonicWarning().noquote() << QString::asprintf("XKB: %.*s", length, buf);
         break;
     case XKB_LOG_LEVEL_ERROR:
     case XKB_LOG_LEVEL_CRITICAL:
     default:
-        qCCritical(KWIN_XKB, "XKB: %.*s", length, buf);
+        sonicCritical().noquote() << QString::asprintf("XKB: %.*s", length, buf);
         break;
     }
 }
@@ -461,7 +460,7 @@ Xkb::Xkb(bool followLocale1)
 {
     qRegisterMetaType<KWin::LEDs>();
     if (!m_context) {
-        qCDebug(KWIN_XKB) << "Could not create xkb context";
+        sonicDebug() << "Could not create xkb context";
     } else {
         xkb_context_set_log_level(m_context, XKB_LOG_LEVEL_DEBUG);
         xkb_context_set_log_fn(m_context, &xkbLogHandler);
@@ -491,7 +490,7 @@ Xkb::Xkb(bool followLocale1)
                                                               this,
                                                               SLOT(reconfigure()));
         if (!connected) {
-            qCWarning(KWIN_XKB) << "Could not connect to org.freedesktop.locale1";
+            sonicWarning() << "Could not connect to org.freedesktop.locale1";
         }
     }
 }
@@ -530,13 +529,13 @@ void Xkb::reconfigure()
         }
     }
     if (!keymap) {
-        qCDebug(KWIN_XKB) << "Could not create xkb keymap from configuration";
+        sonicDebug() << "Could not create xkb keymap from configuration";
         keymap = loadDefaultKeymap();
     }
     if (keymap) {
         updateKeymap(keymap);
     } else {
-        qCDebug(KWIN_XKB) << "Could not create default xkb keymap";
+        sonicDebug() << "Could not create default xkb keymap";
     }
 }
 
@@ -638,7 +637,7 @@ void Xkb::updateKeymap(xkb_keymap *keymap)
     Q_ASSERT(keymap);
     xkb_state *state = xkb_state_new(keymap);
     if (!state) {
-        qCDebug(KWIN_XKB) << "Could not create XKB state";
+        sonicDebug() << "Could not create XKB state";
         xkb_keymap_unref(keymap);
         return;
     }

@@ -11,7 +11,7 @@
 
 #include "colorblindnesscorrectionconfig.h"
 
-Q_LOGGING_CATEGORY(KWIN_COLORBLINDNESS_CORRECTION, "kwin_effect_colorblindnesscorrection", QtWarningMsg)
+#include <Sonic/Logging/Log>
 
 static void ensureResources()
 {
@@ -87,7 +87,7 @@ void ColorBlindnessCorrectionEffect::loadData()
     m_shader = ShaderManager::instance()->generateShaderFromFile(ShaderTrait::MapTexture, QString(), QStringLiteral(":/effects/colorblindnesscorrection/shaders/colorblindnesscorrection.frag"));
 
     if (!m_shader->isValid()) {
-        qCCritical(KWIN_COLORBLINDNESS_CORRECTION) << "Failed to load the shader!";
+        sonicCritical() << "Failed to load the shader!";
         return;
     }
 

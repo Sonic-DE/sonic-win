@@ -17,15 +17,11 @@
 #include "utils/version.h"
 // Qt
 #include <QList>
-#include <QLoggingCategory>
 #include <QMatrix4x4>
 #include <QPoint>
 #include <QRect>
 // system
 #include <climits>
-Q_DECLARE_LOGGING_CATEGORY(KWIN_CORE)
-Q_DECLARE_LOGGING_CATEGORY(KWIN_OPENGL)
-Q_DECLARE_LOGGING_CATEGORY(KWIN_VIRTUALKEYBOARD)
 namespace KWin
 {
 

@@ -25,13 +25,10 @@
 
 #ifndef KCMRULES
 #include <QApplication>
-#include <QDebug>
 #endif
 
-// Use KWIN_LOGGING_LEVEL from CMake to control debug output
-Q_LOGGING_CATEGORY(KWIN_CORE, "kwin_core", KWIN_LOGGING_LEVEL)
-Q_LOGGING_CATEGORY(KWIN_OPENGL, "kwin_scene_opengl", KWIN_LOGGING_LEVEL)
-Q_LOGGING_CATEGORY(KWIN_VIRTUALKEYBOARD, "kwin_virtualkeyboard", KWIN_LOGGING_LEVEL)
+#include <Sonic/Logging/Log>
+
 namespace KWin
 {
 
@@ -94,11 +91,11 @@ bool grabXKeyboard(xcb_window_t w)
         return false;
     }
     if (keyboard_grabbed) {
-        qCDebug(KWIN_CORE) << "Failed to grab X Keyboard: already grabbed by us";
+        sonicDebug() << "Failed to grab X Keyboard: already grabbed by us";
         return false;
     }
     if (qApp->activePopupWidget() != nullptr) {
-        qCDebug(KWIN_CORE) << "Failed to grab X Keyboard: no popup widget";
+        sonicDebug() << "Failed to grab X Keyboard: no popup widget";
         return false;
     }
     if (w == XCB_WINDOW_NONE) {
@@ -108,11 +105,11 @@ bool grabXKeyboard(xcb_window_t w)
                                                                      XCB_GRAB_MODE_ASYNC, XCB_GRAB_MODE_ASYNC);
     UniqueCPtr<xcb_grab_keyboard_reply_t> grab(xcb_grab_keyboard_reply(connection(), c, nullptr));
     if (!grab) {
-        qCDebug(KWIN_CORE) << "Failed to grab X Keyboard: grab null";
+        sonicDebug() << "Failed to grab X Keyboard: grab null";
         return false;
     }
     if (grab->status != XCB_GRAB_STATUS_SUCCESS) {
-        qCDebug(KWIN_CORE) << "Failed to grab X Keyboard: grab failed with status" << grab->status;
+        sonicDebug() << "Failed to grab X Keyboard: grab failed with status" << grab->status;
         return false;
     }
     keyboard_grabbed = true;
@@ -123,7 +120,7 @@ void ungrabXKeyboard()
 {
     if (!keyboard_grabbed) {
         // grabXKeyboard() may fail sometimes, so don't fail, but at least warn anyway
-        qCDebug(KWIN_CORE) << "ungrabXKeyboard() called but keyboard not grabbed!";
+        sonicDebug() << "ungrabXKeyboard() called but keyboard not grabbed!";
     }
     keyboard_grabbed = false;
     xcb_ungrab_keyboard(connection(), XCB_TIME_CURRENT_TIME);

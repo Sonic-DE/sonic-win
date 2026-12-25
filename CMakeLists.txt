@@ -42,7 +42,6 @@ include(ECMFindQmlModule)
 include(ECMInstallIcons)
 include(ECMOptionalAddSubdirectory)
 include(ECMConfiguredInstall)
-include(ECMQtDeclareLoggingCategory)
 include(ECMSetupQtPluginMacroNames)
 include(ECMSetupVersion)
 include(ECMQmlModule)
@@ -424,13 +423,6 @@ add_definitions(
     -DEGL_NO_X11
     -DEGL_NO_PLATFORM_SPECIFIC_TYPES
 )
-
-# Enable debug logging for non-release builds
-if(CMAKE_BUILD_TYPE AND NOT CMAKE_BUILD_TYPE STREQUAL "Release")
-    add_compile_definitions("KWIN_LOGGING_LEVEL=QtDebugMsg")
-else()
-    add_compile_definitions("KWIN_LOGGING_LEVEL=QtWarningMsg")
-endif()
 
 ecm_set_disabled_deprecation_versions(QT 5.15
     KF 6.9.0

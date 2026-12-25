@@ -16,9 +16,9 @@
 #include "scene/itemrenderer.h"
 #include "scene/windowitem.h"
 #include "scene/workspacescene.h"
-#include "scripting_logging.h"
 #include "window.h"
 #include "workspace.h"
+#include <Sonic/Logging/Log>
 
 #include "opengl/gltexture.h"
 
@@ -235,7 +235,7 @@ WindowThumbnailItem::~WindowThumbnailItem()
             window()->scheduleRenderJob(new ThumbnailTextureProviderCleanupJob(m_provider),
                                         QQuickWindow::AfterSynchronizingStage);
         } else {
-            qCCritical(KWIN_SCRIPTING) << "Can't destroy thumbnail texture provider because window is null";
+            sonicCritical() << "Can't destroy thumbnail texture provider because window is null";
         }
     }
 }

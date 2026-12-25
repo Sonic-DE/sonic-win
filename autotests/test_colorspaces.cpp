@@ -6,6 +6,7 @@
 
 #include <QImage>
 #include <QTest>
+#include <Sonic/Logging/Log>
 
 #include "core/colorpipeline.h"
 #include "core/colorspace.h"
@@ -52,7 +53,7 @@ static bool compareVectors(const QVector3D &one, const QVector3D &two, float max
         && std::abs(one.y() - two.y()) <= maxDifference
         && std::abs(one.z() - two.z()) <= maxDifference;
     if (!ret) {
-        qWarning() << one << "!=" << two << "within" << maxDifference;
+        sonicWarning() << one << "!=" << two << "within" << maxDifference;
     }
     return ret;
 }
@@ -143,7 +144,7 @@ void TestColorspaces::testIdentityTransformation()
     for (const RenderingIntent intent : renderingIntents) {
         const auto pipeline = ColorPipeline::create(src, dst, intent);
         if (!pipeline.isIdentity()) {
-            qWarning() << pipeline;
+            sonicWarning() << pipeline;
         }
         QVERIFY(pipeline.isIdentity());
     }
@@ -433,7 +434,7 @@ void TestColorspaces::testIccShader()
         }
     }
 
-    qWarning() << "Max ICC shader error:" << maxError;
+    sonicWarning() << "Max ICC shader error:" << maxError;
     QFETCH(int, maxAllowedError);
     QCOMPARE_LE(maxError, maxAllowedError);
 }

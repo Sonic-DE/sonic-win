@@ -28,6 +28,7 @@
 #include "utils/xcbutils.h"
 #include "workspace.h"
 #include "x11window.h"
+#include <Sonic/Logging/Log>
 
 #if KWIN_BUILD_TABBOX
 #include "tabbox/tabbox.h"
@@ -36,7 +37,6 @@
 #include <KDecoration3/Decoration>
 
 #include <QApplication>
-#include <QDebug>
 #include <QHoverEvent>
 #include <QKeyEvent>
 #include <QMouseEvent>
@@ -1182,7 +1182,7 @@ void X11Window::focusInEvent(xcb_focus_in_event_t *e)
         if (workspace()->restoreFocus()) {
             demandAttention();
         } else {
-            qCWarning(KWIN_CORE, "Failed to restore focus. Activating 0x%x", window());
+            sonicWarning().noquote() << QString::asprintf("Failed to restore focus. Activating 0x%x", window());
             setActive(true);
         }
     }

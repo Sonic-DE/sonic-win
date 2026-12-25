@@ -9,6 +9,7 @@
 #include "core/colortransformation.h"
 #include "core/output.h"
 #include "utils/common.h"
+#include <Sonic/Logging/Log>
 
 #include "3rdparty/colortemperature.h"
 
@@ -93,7 +94,7 @@ uint ColorDevice::temperature() const
 void ColorDevice::setTemperature(uint temperature)
 {
     if (temperature > 6500) {
-        qCWarning(KWIN_CORE) << "Got invalid temperature value:" << temperature;
+        sonicWarning() << "Got invalid temperature value:" << temperature;
         temperature = 6500;
     }
     if (d->temperature == temperature) {

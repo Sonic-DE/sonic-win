@@ -11,7 +11,7 @@
 #include "eglhelpers.h"
 #include "opengl/egldisplay.h"
 
-#include <logging.h>
+#include <Sonic/Logging/Log>
 
 #include <QOpenGLContext>
 
@@ -55,21 +55,21 @@ EGLConfig configFromFormat(EglDisplay *display, const QSurfaceFormat &surfaceFor
 
     EGLint configCount;
     if (!eglChooseConfig(display->handle(), attributes.data(), nullptr, 0, &configCount)) {
-        qCWarning(KWIN_QPA, "eglChooseConfig failed: %x", eglGetError());
+        sonicWarning().noquote() << QString::asprintf("eglChooseConfig failed: %x", eglGetError());
         return EGL_NO_CONFIG_KHR;
     }
     if (configCount == 0) {
-        qCWarning(KWIN_QPA, "eglChooseConfig did not return any configs");
+        sonicWarning().noquote() << QString::asprintf("eglChooseConfig did not return any configs");
         return EGL_NO_CONFIG_KHR;
     }
 
     QList<EGLConfig> configs(configCount);
     if (!eglChooseConfig(display->handle(), attributes.data(), configs.data(), configCount, &configCount)) {
-        qCWarning(KWIN_QPA, "eglChooseConfig failed: %x", eglGetError());
+        sonicWarning().noquote() << QString::asprintf("eglChooseConfig failed: %x", eglGetError());
         return EGL_NO_CONFIG_KHR;
     }
     if (configCount != configs.size()) {
-        qCWarning(KWIN_QPA, "eglChooseConfig did not return requested configs");
+        sonicWarning().noquote() << QString::asprintf("eglChooseConfig did not return requested configs");
         return EGL_NO_CONFIG_KHR;
     }
 

@@ -12,10 +12,10 @@
 #include "effect/effecthandler.h"
 #include "workspace.h"
 #include "x11window.h"
+#include <Sonic/Logging/Log>
 
 #include <KStartupInfo>
 #include <KX11Extras>
-#include <QDebug>
 
 namespace KWin
 {
@@ -68,14 +68,14 @@ QIcon Group::icon() const
 void Group::addMember(X11Window *member_P)
 {
     _members.append(member_P);
-    //    qDebug() << "GROUPADD:" << this << ":" << member_P;
-    //    qDebug() << kBacktrace();
+    //    sonicDebug() << "GROUPADD:" << this << ":" << member_P;
+    //    sonicDebug() << kBacktrace();
 }
 
 void Group::removeMember(X11Window *member_P)
 {
-    //    qDebug() << "GROUPREMOVE:" << this << ":" << member_P;
-    //    qDebug() << kBacktrace();
+    //    sonicDebug() << "GROUPREMOVE:" << this << ":" << member_P;
+    //    sonicDebug() << kBacktrace();
     Q_ASSERT(_members.contains(member_P));
     _members.removeAll(member_P);
     // there are cases when automatic deleting of groups must be delayed,

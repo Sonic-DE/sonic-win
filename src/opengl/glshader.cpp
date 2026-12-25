@@ -12,6 +12,7 @@
 #include "glplatform.h"
 #include "glutils.h"
 #include "utils/common.h"
+#include <Sonic/Logging/Log>
 
 #include <QFile>
 
@@ -38,7 +39,7 @@ GLShader::GLShader(const QString &vertexfile, const QString &fragmentfile, unsig
 GLShader::~GLShader()
 {
     if (!OpenGlContext::currentContext()) {
-        qCWarning(KWIN_OPENGL, "Could not delete shader because no context is current");
+        sonicWarning().noquote() << QString::asprintf("Could not delete shader because no context is current");
         return;
     }
     if (m_program) {
@@ -50,14 +51,14 @@ bool GLShader::loadFromFiles(const QString &vertexFile, const QString &fragmentF
 {
     QFile vf(vertexFile);
     if (!vf.open(QIODevice::ReadOnly)) {
-        qCCritical(KWIN_OPENGL) << "Couldn't open" << vertexFile << "for reading!";
+        sonicCritical() << "Couldn't open" << vertexFile << "for reading!";
         return false;
     }
     const QByteArray vertexSource = vf.readAll();
 
     QFile ff(fragmentFile);
     if (!ff.open(QIODevice::ReadOnly)) {
-        qCCritical(KWIN_OPENGL) << "Couldn't open" << fragmentFile << "for reading!";
+        sonicCritical() << "Couldn't open" << fragmentFile << "for reading!";
         return false;
     }
     const QByteArray fragmentSource = ff.readAll();
@@ -84,12 +85,12 @@ bool GLShader::link()
     glGetProgramiv(m_program, GL_LINK_STATUS, &status);
 
     if (status == 0) {
-        qCCritical(KWIN_OPENGL) << "Failed to link shader:"
-                                << "\n"
-                                << log;
+        sonicCritical() << "Failed to link shader:"
+                        << "\n"
+                        << log;
         m_valid = false;
     } else if (length > 0) {
-        qCDebug(KWIN_OPENGL) << "Shader link log:" << log;
+        sonicDebug() << "Shader link log:" << log;
     }
 
     return m_valid;
@@ -135,16 +136,16 @@ bool GLShader::compile(GLuint program, GLenum shaderType, const QByteArray &sour
 
     if (status == 0) {
         const char *typeName = (shaderType == GL_VERTEX_SHADER ? "vertex" : "fragment");
-        qCCritical(KWIN_OPENGL) << "Failed to compile" << typeName << "shader:"
-                                << "\n"
-                                << log;
+        sonicCritical() << "Failed to compile" << typeName << "shader:"
+                        << "\n"
+                        << log;
         size_t line = 0;
         const auto split = source.split('\n');
         for (const auto &l : split) {
-            qCCritical(KWIN_OPENGL).nospace() << "line " << line++ << ":" << l;
+            sonicCritical().nospace() << "line " << line++ << ":" << l;
         }
     } else if (length > 0) {
-        qCDebug(KWIN_OPENGL) << "Shader compile log:" << log;
+        sonicDebug() << "Shader compile log:" << log;
     }
 
     if (status != 0) {

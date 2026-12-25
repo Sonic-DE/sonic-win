@@ -9,6 +9,7 @@
 #include "glrendertimequery.h"
 #include "opengl/glplatform.h"
 #include "utils/common.h"
+#include <Sonic/Logging/Log>
 
 namespace KWin
 {
@@ -29,7 +30,7 @@ GLRenderTimeQuery::~GLRenderTimeQuery()
     const auto previousContext = OpenGlContext::currentContext();
     const auto context = m_context.lock();
     if (!context || !context->makeCurrent()) {
-        qCWarning(KWIN_OPENGL, "Could not delete render time query because no context is current");
+        sonicWarning().noquote() << QString::asprintf("Could not delete render time query because no context is current");
         return;
     }
     glDeleteQueries(1, &m_gpuProbe.query);

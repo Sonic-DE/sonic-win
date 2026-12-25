@@ -6,9 +6,10 @@
 
 #include "x11_standalone_keyboard.h"
 
+#include <Sonic/Logging/Log>
+
 #include "main.h"
 
-#include <QDebug>
 
 #define explicit dont_use_cxx_explicit
 #include <xcb/xkb.h>
@@ -41,13 +42,13 @@ X11Keyboard::X11Keyboard()
 {
     const xcb_query_extension_reply_t *reply = xcb_get_extension_data(kwinApp()->x11Connection(), &xcb_xkb_id);
     if (!reply || !reply->present) {
-        qWarning() << "XKeyboard extension is unavailable";
+        sonicWarning() << "XKeyboard extension is unavailable";
         return;
     }
 
     m_deviceId = xkb_x11_get_core_keyboard_device_id(kwinApp()->x11Connection());
     if (m_deviceId == -1) {
-        qWarning() << "xkb_x11_get_core_keyboard_device_id() failed";
+        sonicWarning() << "xkb_x11_get_core_keyboard_device_id() failed";
         return;
     }
 
@@ -187,14 +188,14 @@ void X11Keyboard::updateKeymap()
 {
     xkb_keymap *keymap = xkb_x11_keymap_new_from_device(m_xkbContext, kwinApp()->x11Connection(), m_deviceId, XKB_KEYMAP_COMPILE_NO_FLAGS);
     if (!keymap) {
-        qWarning() << "xkb_x11_keymap_new_from_device() failed";
+        sonicWarning() << "xkb_x11_keymap_new_from_device() failed";
         return;
     }
 
     xkb_state *state = xkb_x11_state_new_from_device(keymap, kwinApp()->x11Connection(), m_deviceId);
     if (!state) {
         xkb_keymap_unref(keymap);
-        qWarning() << "xkb_x11_state_new_from_device() failed";
+        sonicWarning() << "xkb_x11_state_new_from_device() failed";
         return;
     }
 

@@ -10,6 +10,7 @@
 #include "client_machine.h"
 #include "main.h"
 #include "utils/common.h"
+#include <Sonic/Logging/Log>
 
 #include "effect/xcb.h"
 
@@ -122,7 +123,7 @@ bool GetAddrInfo::resolved(QFutureWatcher<int> *watcher)
         return false;
     }
     if (watcher->result() != 0) {
-        qCDebug(KWIN_CORE) << "getaddrinfo failed with error:" << gai_strerror(watcher->result());
+        sonicDebug() << "getaddrinfo failed with error:" << gai_strerror(watcher->result());
         // call failed;
         deleteLater();
         return false;

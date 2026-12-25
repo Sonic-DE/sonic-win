@@ -19,10 +19,10 @@
 #include "x11_standalone_backend.h"
 #include "x11_standalone_glx_context_attribute_builder.h"
 #include "x11_standalone_glxconvenience.h"
-#include "x11_standalone_logging.h"
 #include "x11_standalone_omlsynccontrolvsyncmonitor.h"
 #include "x11_standalone_overlaywindow.h"
 #include "x11_standalone_sgivideosyncvsyncmonitor.h"
+#include <Sonic/Logging/Log>
 // kwin
 #include "compositor.h"
 #include "core/outputbackend.h"
@@ -37,7 +37,6 @@
 #include "opengl/glplatform.h"
 #include "opengl/glutils.h"
 // Qt
-#include <QDebug>
 #include <QOpenGLContext>
 #include <private/qtx11extras_p.h>
 // system
@@ -258,7 +257,7 @@ void GlxBackend::init()
         if (haveSwapInterval) {
             setSwapInterval(1);
         } else {
-            qCWarning(KWIN_X11STANDALONE) << "glSwapInterval is unsupported";
+            sonicWarning() << "glSwapInterval is unsupported";
         }
     } else {
         setSwapInterval(0); // disable vsync if possible
@@ -333,7 +332,7 @@ bool GlxBackend::initBuffer()
         glXGetFBConfigAttrib(display(), fbconfig, GLX_VISUAL_ID, (int *)&visual);
 
         if (!visual) {
-            qCCritical(KWIN_X11STANDALONE) << "The GLXFBConfig does not have an associated X visual";
+            sonicCritical() << "The GLXFBConfig does not have an associated X visual";
             return false;
         }
 
@@ -350,7 +349,7 @@ bool GlxBackend::initBuffer()
         glxWindow = glXCreateWindow(display(), fbconfig, window, nullptr);
         overlayWindow()->setup(window);
     } else {
-        qCCritical(KWIN_X11STANDALONE) << "Failed to create overlay window";
+        sonicCritical() << "Failed to create overlay window";
         return false;
     }
 
@@ -395,7 +394,7 @@ bool GlxBackend::initFbConfig()
     }
 
     if (fbconfig == nullptr) {
-        qCCritical(KWIN_X11STANDALONE) << "Failed to find a usable framebuffer configuration";
+        sonicCritical() << "Failed to find a usable framebuffer configuration";
         return false;
     }
 
@@ -410,8 +409,8 @@ bool GlxBackend::initFbConfig()
     glXGetFBConfigAttrib(display(), fbconfig, GLX_STENCIL_SIZE, &stencil);
     glXGetFBConfigAttrib(display(), fbconfig, GLX_FRAMEBUFFER_SRGB_CAPABLE_ARB, &srgb);
 
-    qCDebug(KWIN_X11STANDALONE, "Choosing GLXFBConfig %#x X visual %#x depth %d RGBA %d:%d:%d:%d ZS %d:%d sRGB: %d",
-            fbconfig_id, visual_id, visualDepth(visual_id), red, green, blue, alpha, depth, stencil, srgb);
+    sonicDebug().noquote() << QString::asprintf("Choosing GLXFBConfig %#x X visual %#x depth %d RGBA %d:%d:%d:%d ZS %d:%d sRGB: %d",
+                                                fbconfig_id, visual_id, visualDepth(visual_id), red, green, blue, alpha, depth, stencil, srgb);
 
     return true;
 }
@@ -472,7 +471,7 @@ const FBConfigInfo &GlxBackend::infoForVisual(xcb_visualid_t visual)
     const xcb_render_directformat_t *direct = XRenderUtils::findPictFormatInfo(format);
 
     if (!direct) {
-        qCCritical(KWIN_X11STANDALONE).nospace() << "Could not find a picture format for visual 0x" << Qt::hex << visual;
+        sonicCritical().nospace() << "Could not find a picture format for visual 0x" << Qt::hex << visual;
         return info;
     }
 
@@ -505,7 +504,7 @@ const FBConfigInfo &GlxBackend::infoForVisual(xcb_visualid_t visual)
     GLXFBConfig *configs = glXChooseFBConfig(display(), DefaultScreen(display()), attribs, &count);
 
     if (count < 1) {
-        qCCritical(KWIN_X11STANDALONE).nospace() << "Could not find a framebuffer configuration for visual 0x" << Qt::hex << visual;
+        sonicCritical().nospace() << "Could not find a framebuffer configuration for visual 0x" << Qt::hex << visual;
         return info;
     }
 
@@ -593,7 +592,7 @@ const FBConfigInfo &GlxBackend::infoForVisual(xcb_visualid_t visual)
         glXGetFBConfigAttrib(display(), info.fbconfig, GLX_FBCONFIG_ID, &fbc_id);
         glXGetFBConfigAttrib(display(), info.fbconfig, GLX_VISUAL_ID, &visual_id);
 
-        qCDebug(KWIN_X11STANDALONE).nospace() << "Using FBConfig 0x" << Qt::hex << fbc_id << " for visual 0x" << Qt::hex << visual_id;
+        sonicDebug().nospace() << "Using FBConfig 0x" << Qt::hex << fbc_id << " for visual 0x" << Qt::hex << visual_id;
     }
 
     return info;

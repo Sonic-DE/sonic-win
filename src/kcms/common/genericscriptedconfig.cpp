@@ -22,6 +22,12 @@
 #include <QUiLoader>
 #include <QVBoxLayout>
 
+#include <Sonic/Logging/Log>
+#include <Sonic/Logging/Logging>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.sonicwin.kcm.genericscripted")
+SONIC_LOGGING_AUTO_INSTALL()
+
 namespace KWin
 {
 
@@ -29,7 +35,7 @@ QObject *GenericScriptedConfigFactory::create(const char *iface, QWidget *parent
 {
     if (qstrcmp(iface, "KCModule") == 0) {
         if (args.count() < 2) {
-            qWarning() << Q_FUNC_INFO << "expects two arguments (plugin id, package type)";
+            sonicWarning() << Q_FUNC_INFO << "expects two arguments (plugin id, package type)";
             return nullptr;
         }
 
@@ -41,7 +47,7 @@ QObject *GenericScriptedConfigFactory::create(const char *iface, QWidget *parent
         } else if (packageType == QLatin1StringView("KWin/Script")) {
             return new ScriptingConfig(pluginId, parentWidget, args);
         } else {
-            qWarning() << Q_FUNC_INFO << "got unknown package type:" << packageType;
+            sonicWarning() << Q_FUNC_INFO << "got unknown package type:" << packageType;
         }
     }
 

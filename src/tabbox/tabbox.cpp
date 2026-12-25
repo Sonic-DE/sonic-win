@@ -14,8 +14,8 @@
 #include "tabbox.h"
 // tabbox
 #include "tabbox/clientmodel.h"
-#include "tabbox/tabbox_logging.h"
 #include "tabbox/tabboxconfig.h"
+#include <Sonic/Logging/Log>
 // kwin
 #if KWIN_BUILD_ACTIVITIES
 #include "activities.h"
@@ -501,7 +501,7 @@ void TabBox::hide(bool abort)
     }
     Q_EMIT tabBoxClosed();
     if (isDisplayed()) {
-        qCDebug(KWIN_TABBOX) << "Tab box was not properly closed by an effect";
+        sonicDebug() << "Tab box was not properly closed by an effect";
     }
     m_tabBox->hide(abort);
 }
@@ -714,9 +714,9 @@ static bool areKeySymXsDepressed(const uint keySyms[], int nKeySyms)
                 continue;
             }
 
-            qCDebug(KWIN_TABBOX) << iKeySym << ": keySymX=0x" << QString::number(keySymX, 16)
-                                 << " i=" << i << " mask=0x" << QString::number(mask, 16)
-                                 << " keymap[i]=0x" << QString::number(keymap[i], 16);
+            sonicDebug() << iKeySym << ": keySymX=0x" << QString::number(keySymX, 16)
+                         << " i=" << i << " mask=0x" << QString::number(mask, 16)
+                         << " keymap[i]=0x" << QString::number(keymap[i], 16);
 
             if (keymap[i] & mask) {
                 depressed = true;

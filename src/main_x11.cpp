@@ -54,8 +54,6 @@
 
 SONIC_LOGGING_COMPONENT("org.sonicde.sonicwin")
 
-Q_LOGGING_CATEGORY(KWIN_CORE, "kwin_core", QtWarningMsg)
-
 namespace KWin
 {
 
@@ -344,10 +342,10 @@ void ApplicationX11::crashChecking()
             ::exit(1);
         }
         if (cmd.length() > 500) {
-            qCDebug(KWIN_CORE) << "Command is too long, truncating";
+            sonicDebug() << "Command is too long, truncating";
             cmd = cmd.left(500);
         }
-        qCDebug(KWIN_CORE) << "Starting" << cmd << "and exiting";
+        sonicDebug() << "Starting" << cmd << "and exiting";
         char buf[1024];
         sprintf(buf, "%s &", cmd.toLatin1().data());
         system(buf);

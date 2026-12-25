@@ -19,7 +19,6 @@
 
 #include <QApplication>
 #include <QCommandLineParser>
-#include <QDebug>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -35,7 +34,10 @@
 #include <csignal>
 #include <memory>
 
-#include "debug.h"
+#include <Sonic/Logging/Log>
+#include <Sonic/Logging/Logging>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.sonicwin.killer")
 
 using namespace std::chrono_literals;
 
@@ -47,7 +49,7 @@ std::optional<QString> exeOf(pid_t pid)
     const QFileInfo info(QStringLiteral("/proc/%1/exe").arg(QString::number(pid)));
     auto baseName = QFileInfo(info.canonicalFilePath()).baseName(); // not const to allow move return
     if (baseName.isEmpty()) {
-        qCWarning(KWIN_KILLER) << "Failed to resolve exe of pid" << pid;
+        sonicWarning() << "Failed to resolve exe of pid" << pid;
         return std::nullopt;
     }
     return baseName;
@@ -57,7 +59,7 @@ std::optional<QString> bootId()
 {
     QFile file(QStringLiteral("/proc/sys/kernel/random/boot_id"));
     if (!file.open(QFile::ReadOnly)) {
-        qCWarning(KWIN_KILLER) << "Failed to read /proc/sys/kernel/random/boot_id" << file.errorString();
+        sonicWarning() << "Failed to read /proc/sys/kernel/random/boot_id" << file.errorString();
         return std::nullopt;
     }
     return QString::fromUtf8(file.readAll().simplified().replace('-', QByteArrayView()));
@@ -69,7 +71,7 @@ void writeApplicationNotResponding(pid_t pid)
     QDir dir(dirPath);
     if (!dir.exists()) {
         if (!dir.mkpath(dirPath)) {
-            qCWarning(KWIN_KILLER) << "Failed to create ApplicationNotResponding path" << dirPath;
+            sonicWarning() << "Failed to create ApplicationNotResponding path" << dirPath;
             return;
         }
     }
@@ -85,7 +87,7 @@ void writeApplicationNotResponding(pid_t pid)
     const QString anrPath = dirPath + QStringLiteral("/%1.%2.%3.%4.json").arg(optionalExe.value(), optionalBootId.value(), QString::number(pid), QString::number(QDateTime::currentMSecsSinceEpoch()));
     QFile file(anrPath);
     if (!file.open(QFile::NewOnly)) {
-        qCWarning(KWIN_KILLER) << "Failed to create ApplicationNotResponding file" << anrPath << file.error() << file.errorString();
+        sonicWarning() << "Failed to create ApplicationNotResponding file" << anrPath << file.error() << file.errorString();
         return;
     }
     // No content for now, simply close it once created
@@ -114,6 +116,7 @@ bool hasPidAborted(pid_t pid)
 
 int main(int argc, char *argv[])
 {
+    Sonic::Logging::install();
     KLocalizedString::setApplicationDomain(QByteArrayLiteral("kwin_x11"));
     QApplication app(argc, argv);
     QApplication::setWindowIcon(QIcon::fromTheme(QStringLiteral("tools-report-bug")));
@@ -251,10 +254,10 @@ int main(int argc, char *argv[])
                     killer.addArgument(QStringLiteral("pidcount"), 1);
                     killer.addArgument(QStringLiteral("signal"), SIGKILL);
                     if (killer.isValid()) {
-                        qDebug() << "Using KAuth to kill pid: " << pid;
+                        sonicDebug() << "Using KAuth to kill pid: " << pid;
                         killer.execute();
                     } else {
-                        qDebug() << "KWin process killer action not valid";
+                        sonicDebug() << "KWin process killer action not valid";
                     }
                 }
             }

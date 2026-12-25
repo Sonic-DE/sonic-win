@@ -47,6 +47,12 @@
 
 #include <QTabBar>
 
+#include <Sonic/Logging/Log>
+#include <Sonic/Logging/Logging>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.sonicwin.kcm.tabbox")
+SONIC_LOGGING_AUTO_INSTALL()
+
 K_PLUGIN_FACTORY_WITH_JSON(KWinTabBoxConfigFactory, "kcm_kwintabbox_x11.json", registerPlugin<KWin::KWinTabBoxConfig>(); registerPlugin<KWin::TabBox::KWinTabboxData>();)
 
 namespace KWin
@@ -189,7 +195,7 @@ void KWinTabBoxConfig::initLayoutLists()
             const QString scriptFile = QStandardPaths::locate(QStandardPaths::GenericDataLocation,
                                                               packageRoot + QLatin1Char('/') + pluginName + QLatin1String("/contents/ui/main.qml"));
             if (scriptFile.isEmpty()) {
-                qWarning() << "scriptfile is null" << pluginName;
+                sonicWarning() << "scriptfile is null" << pluginName;
                 continue;
             }
 

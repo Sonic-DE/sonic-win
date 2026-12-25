@@ -9,6 +9,7 @@
 #include "gllut.h"
 #include "openglcontext.h"
 #include "utils/common.h"
+#include <Sonic/Logging/Log>
 
 #include <vector>
 
@@ -24,7 +25,7 @@ GlLookUpTable::GlLookUpTable(GLuint handle, size_t size)
 GlLookUpTable::~GlLookUpTable()
 {
     if (!OpenGlContext::currentContext()) {
-        qCWarning(KWIN_OPENGL, "Could not delete 1D LUT because no context is current");
+        sonicWarning().noquote() << QString::asprintf("Could not delete 1D LUT because no context is current");
         return;
     }
     glDeleteTextures(1, &m_handle);

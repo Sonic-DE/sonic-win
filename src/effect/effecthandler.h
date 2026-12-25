@@ -25,7 +25,6 @@
 
 #include <QHash>
 #include <QList>
-#include <QLoggingCategory>
 #include <QStack>
 
 #include <functional>
@@ -40,12 +39,6 @@ class QMouseEvent;
 class QWheelEvent;
 class QAction;
 class QQmlEngine;
-
-/**
- * Logging category to be used inside the KWin effects.
- * Do not use in this library.
- */
-Q_DECLARE_LOGGING_CATEGORY(KWINEFFECTS)
 
 namespace KDecoration3
 {

@@ -16,6 +16,7 @@
 #include "opengl/glutils.h"
 #include "utils/common.h"
 #include "utils/drm_format_helper.h"
+#include <Sonic/Logging/Log>
 
 #include <QOpenGLContext>
 #include <drm_fourcc.h>
@@ -225,11 +226,11 @@ static inline bool shouldUseOpenGLES()
         const auto attribs = candidate->build();
         ::EGLContext ctx = eglCreateContext(display->handle(), config, sharedContext, attribs.data());
         if (ctx != EGL_NO_CONTEXT) {
-            qCDebug(KWIN_OPENGL) << "Created EGL context with attributes:" << candidate.get();
+            sonicDebug() << "Created EGL context with attributes:" << candidate.get();
             return ctx;
         }
     }
-    qCCritical(KWIN_OPENGL) << "Create Context failed" << getEglErrorString();
+    sonicCritical() << "Create Context failed" << getEglErrorString();
     return EGL_NO_CONTEXT;
 }
 
@@ -240,7 +241,7 @@ std::shared_ptr<GLTexture> EglContext::importDmaBufAsTexture(const DmaBufAttribu
         const auto info = FormatInfo::get(attributes.format);
         return EGLImageTexture::create(m_display, image, info ? info->openglFormat : GL_RGBA8, QSize(attributes.width, attributes.height), m_display->isExternalOnly(attributes.format, attributes.modifier));
     } else {
-        qCWarning(KWIN_OPENGL) << "Error creating EGLImageKHR: " << getEglErrorString();
+        sonicWarning() << "Error creating EGLImageKHR: " << getEglErrorString();
         return nullptr;
     }
 }

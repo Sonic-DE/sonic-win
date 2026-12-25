@@ -20,8 +20,8 @@
 #include "utils/softwarevsyncmonitor.h"
 #include "workspace.h"
 #include "x11_standalone_backend.h"
-#include "x11_standalone_logging.h"
 #include "x11_standalone_overlaywindow.h"
+#include <Sonic/Logging/Log>
 
 #include <QOpenGLContext>
 #include <drm_fourcc.h>
@@ -104,7 +104,7 @@ void EglBackend::init()
     ::EGLDisplay shareDisplay = EGL_NO_DISPLAY;
     ::EGLContext shareContext = EGL_NO_CONTEXT;
     if (qtShareContext) {
-        qCDebug(KWIN_X11STANDALONE) << "Global share context format:" << qtShareContext->format();
+        sonicDebug() << "Global share context format:" << qtShareContext->format();
         const auto nativeHandle = qtShareContext->nativeInterface<QNativeInterface::QEGLContext>();
         if (nativeHandle) {
             shareContext = nativeHandle->nativeContext();
@@ -153,7 +153,7 @@ void EglBackend::init()
     }
 
     if (m_havePostSubBuffer) {
-        qCDebug(KWIN_CORE) << "EGL implementation and surface support eglPostSubBufferNV, let's use it";
+        sonicDebug() << "EGL implementation and surface support eglPostSubBufferNV, let's use it";
 
         // check if swap interval 1 is supported
         EGLint val;
@@ -163,10 +163,10 @@ void EglBackend::init()
             eglSwapInterval(eglDisplayObject()->handle(), 0);
         } else if (val >= 1) {
             if (eglSwapInterval(eglDisplayObject()->handle(), 1)) {
-                qCDebug(KWIN_CORE) << "Enabled v-sync";
+                sonicDebug() << "Enabled v-sync";
             }
         } else {
-            qCWarning(KWIN_CORE) << "Cannot enable v-sync as max. swap interval is" << val;
+            sonicWarning() << "Cannot enable v-sync as max. swap interval is" << val;
         }
     } else {
         /* In the GLX backend, we fall back to using glCopyPixels if we have no extension providing support for partial screen updates.
@@ -174,7 +174,7 @@ void EglBackend::init()
          * Hence we need EGL to preserve the backbuffer for us, so that we can draw the partial updates on it and call
          * eglSwapBuffers() for each frame. eglSwapBuffers() then does the copy (no page flip possible in this mode),
          * which means it is slow and not synced to the v-blank. */
-        qCWarning(KWIN_CORE) << "eglPostSubBufferNV not supported, have to enable buffer preservation - which breaks v-sync and performance";
+        sonicWarning() << "eglPostSubBufferNV not supported, have to enable buffer preservation - which breaks v-sync and performance";
         eglSurfaceAttrib(eglDisplayObject()->handle(), m_surface, EGL_SWAP_BEHAVIOR, EGL_BUFFER_PRESERVED);
     }
 
@@ -222,8 +222,8 @@ bool EglBackend::initRenderingContext()
         if (m_havePlatformBase) {
             // Make sure that the X11 platform is supported
             if (!hasClientExtension(QByteArrayLiteral("EGL_EXT_platform_x11")) && !hasClientExtension(QByteArrayLiteral("EGL_KHR_platform_x11"))) {
-                qCWarning(KWIN_CORE) << "EGL_EXT_platform_base is supported, but neither EGL_EXT_platform_x11 nor EGL_KHR_platform_x11 is supported."
-                                     << "Cannot create EGLDisplay on X11";
+                sonicWarning() << "EGL_EXT_platform_base is supported, but neither EGL_EXT_platform_x11 nor EGL_KHR_platform_x11 is supported."
+                               << "Cannot create EGLDisplay on X11";
                 return false;
             }
 
@@ -233,7 +233,7 @@ bool EglBackend::initRenderingContext()
         }
         display = m_backend->sceneEglDisplayObject();
         if (!display) {
-            qCWarning(KWIN_CORE) << "Failed to get the EGLDisplay";
+            sonicWarning() << "Failed to get the EGLDisplay";
             return false;
         }
     }
@@ -243,12 +243,12 @@ bool EglBackend::initRenderingContext()
     setExtensions(display->extensions());
     m_context = EglContext::create(display, chooseBufferConfig(), m_backend->sceneEglGlobalShareContext());
     if (!m_context) {
-        qCCritical(KWIN_CORE) << "Create OpenGL context failed";
+        sonicCritical() << "Create OpenGL context failed";
         return false;
     }
 
     if (!m_overlayWindow->create()) {
-        qCCritical(KWIN_X11STANDALONE) << "Could not get overlay window";
+        sonicCritical() << "Could not get overlay window";
         return false;
     } else {
         m_overlayWindow->setup(XCB_WINDOW_NONE);
@@ -256,18 +256,18 @@ bool EglBackend::initRenderingContext()
 
     m_surface = createSurface(m_overlayWindow->window());
     if (m_surface == EGL_NO_SURFACE) {
-        qCCritical(KWIN_CORE) << "Creating egl surface failed";
+        sonicCritical() << "Creating egl surface failed";
         return false;
     }
 
     if (!makeCurrent()) {
-        qCCritical(KWIN_CORE) << "Make Context Current failed";
+        sonicCritical() << "Make Context Current failed";
         return false;
     }
 
     EGLint error = eglGetError();
     if (error != EGL_SUCCESS) {
-        qCWarning(KWIN_CORE) << "Error occurred while creating context " << error;
+        sonicWarning() << "Error occurred while creating context " << error;
         return false;
     }
 
@@ -321,7 +321,7 @@ EGLConfig EglBackend::chooseBufferConfig()
     EGLint count;
     EGLConfig configs[1024];
     if (eglChooseConfig(eglDisplayObject()->handle(), config_attribs, configs, 1024, &count) == EGL_FALSE) {
-        qCCritical(KWIN_CORE) << "choose config failed";
+        sonicCritical() << "choose config failed";
         return EGL_NO_CONFIG_KHR;
     }
 
@@ -329,14 +329,14 @@ EGLConfig EglBackend::chooseBufferConfig()
                                                                                           xcb_get_window_attributes_unchecked(m_backend->connection(), m_backend->rootWindow()),
                                                                                           nullptr));
     if (!attribs) {
-        qCCritical(KWIN_CORE) << "Failed to get window attributes of root window";
+        sonicCritical() << "Failed to get window attributes of root window";
         return EGL_NO_CONFIG_KHR;
     }
 
     for (int i = 0; i < count; i++) {
         EGLint val;
         if (eglGetConfigAttrib(eglDisplayObject()->handle(), configs[i], EGL_NATIVE_VISUAL_ID, &val) == EGL_FALSE) {
-            qCCritical(KWIN_CORE) << "egl get config attrib failed";
+            sonicCritical() << "egl get config attrib failed";
         }
         if (uint32_t(val) == attribs->visual) {
             return configs[i];
@@ -519,7 +519,7 @@ bool EglPixmapTexture::create(SurfacePixmapX11 *pixmap)
                                 attribs);
 
     if (EGL_NO_IMAGE_KHR == m_image) {
-        qCDebug(KWIN_X11STANDALONE) << "failed to create egl image";
+        sonicDebug() << "failed to create egl image";
         unbind();
         return false;
     }

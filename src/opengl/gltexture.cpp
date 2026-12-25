@@ -14,6 +14,7 @@
 #include "opengl/glplatform.h"
 #include "opengl/glutils.h"
 #include "utils/common.h"
+#include <Sonic/Logging/Log>
 
 #include <QImage>
 #include <QPixmap>
@@ -123,7 +124,7 @@ GLTexturePrivate::GLTexturePrivate()
 GLTexturePrivate::~GLTexturePrivate()
 {
     if (!OpenGlContext::currentContext()) {
-        qCWarning(KWIN_OPENGL, "Could not delete texture because no context is current");
+        sonicWarning().noquote() << QString::asprintf("Could not delete texture because no context is current");
         return;
     }
     if (m_texture != 0 && m_owning) {
@@ -500,7 +501,7 @@ std::unique_ptr<GLTexture> GLTexture::allocate(GLenum internalFormat, const QSiz
     GLuint texture = 0;
     glGenTextures(1, &texture);
     if (texture == 0) {
-        qCWarning(KWIN_OPENGL, "generating OpenGL texture handle failed");
+        sonicWarning().noquote() << QString::asprintf("generating OpenGL texture handle failed");
         return nullptr;
     }
     glBindTexture(GL_TEXTURE_2D, texture);
@@ -537,7 +538,7 @@ std::unique_ptr<GLTexture> GLTexture::upload(const QImage &image)
     GLuint texture = 0;
     glGenTextures(1, &texture);
     if (texture == 0) {
-        qCWarning(KWIN_OPENGL, "generating OpenGL texture handle failed");
+        sonicWarning().noquote() << QString::asprintf("generating OpenGL texture handle failed");
         return nullptr;
     }
 

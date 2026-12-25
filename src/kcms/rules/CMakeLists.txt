@@ -34,6 +34,7 @@ set(kcm_libs
     KF6::KCMUtilsQuick
     KF6::WindowSystem
     KF6::XmlGui
+    Sonic::Logging
 )
 
 if (KWIN_BUILD_ACTIVITIES)

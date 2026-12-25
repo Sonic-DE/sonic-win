@@ -36,7 +36,7 @@
 
 #include <KDecoration3/Decoration>
 
-Q_LOGGING_CATEGORY(KWIN_BLUR, "kwin_effect_blur", QtWarningMsg)
+#include <Sonic/Logging/Log>
 
 static void ensureResources()
 {
@@ -61,7 +61,7 @@ BlurEffect::BlurEffect()
                                                                               QStringLiteral(":/effects/blur/shaders/vertex.vert"),
                                                                               QStringLiteral(":/effects/blur/shaders/contrast.frag"));
     if (!m_contrastPass.shader) {
-        qCWarning(KWIN_BLUR) << "Failed to load contrast pass shader";
+        sonicWarning() << "Failed to load contrast pass shader";
         return;
     } else {
         m_contrastPass.mvpMatrixLocation = m_contrastPass.shader->uniformLocation("modelViewProjectionMatrix");
@@ -74,7 +74,7 @@ BlurEffect::BlurEffect()
                                                                                      QStringLiteral(":/effects/blur/shaders/contrast_rounded.vert"),
                                                                                      QStringLiteral(":/effects/blur/shaders/contrast_rounded.frag"));
     if (!m_roundedContrastPass.shader) {
-        qCWarning(KWIN_BLUR) << "Failed to load contrast pass shader";
+        sonicWarning() << "Failed to load contrast pass shader";
         return;
     } else {
         m_roundedContrastPass.mvpMatrixLocation = m_roundedContrastPass.shader->uniformLocation("modelViewProjectionMatrix");
@@ -90,7 +90,7 @@ BlurEffect::BlurEffect()
                                                                                 QStringLiteral(":/effects/blur/shaders/vertex.vert"),
                                                                                 QStringLiteral(":/effects/blur/shaders/downsample.frag"));
     if (!m_downsamplePass.shader) {
-        qCWarning(KWIN_BLUR) << "Failed to load downsampling pass shader";
+        sonicWarning() << "Failed to load downsampling pass shader";
         return;
     } else {
         m_downsamplePass.mvpMatrixLocation = m_downsamplePass.shader->uniformLocation("modelViewProjectionMatrix");
@@ -102,7 +102,7 @@ BlurEffect::BlurEffect()
                                                                               QStringLiteral(":/effects/blur/shaders/vertex.vert"),
                                                                               QStringLiteral(":/effects/blur/shaders/upsample.frag"));
     if (!m_upsamplePass.shader) {
-        qCWarning(KWIN_BLUR) << "Failed to load upsampling pass shader";
+        sonicWarning() << "Failed to load upsampling pass shader";
         return;
     } else {
         m_upsamplePass.mvpMatrixLocation = m_upsamplePass.shader->uniformLocation("modelViewProjectionMatrix");
@@ -114,7 +114,7 @@ BlurEffect::BlurEffect()
                                                                            QStringLiteral(":/effects/blur/shaders/vertex.vert"),
                                                                            QStringLiteral(":/effects/blur/shaders/noise.frag"));
     if (!m_noisePass.shader) {
-        qCWarning(KWIN_BLUR) << "Failed to load noise pass shader";
+        sonicWarning() << "Failed to load noise pass shader";
         return;
     } else {
         m_noisePass.mvpMatrixLocation = m_noisePass.shader->uniformLocation("modelViewProjectionMatrix");
@@ -631,7 +631,7 @@ void BlurEffect::blur(const RenderTarget &renderTarget, const RenderViewport &vi
         for (size_t i = 0; i <= m_iterationCount; ++i) {
             auto texture = GLTexture::allocate(textureFormat, backgroundRect.size() / (1 << i));
             if (!texture) {
-                qCWarning(KWIN_BLUR) << "Failed to allocate an offscreen texture";
+                sonicWarning() << "Failed to allocate an offscreen texture";
                 return;
             }
             texture->setFilter(GL_LINEAR);
@@ -639,7 +639,7 @@ void BlurEffect::blur(const RenderTarget &renderTarget, const RenderViewport &vi
 
             auto framebuffer = std::make_unique<GLFramebuffer>(texture.get());
             if (!framebuffer->valid()) {
-                qCWarning(KWIN_BLUR) << "Failed to create an offscreen framebuffer";
+                sonicWarning() << "Failed to create an offscreen framebuffer";
                 return;
             }
             renderInfo.textures.push_back(std::move(texture));
@@ -751,7 +751,7 @@ void BlurEffect::blur(const RenderTarget &renderTarget, const RenderViewport &vi
 
         vbo->unmap();
     } else {
-        qCWarning(KWIN_BLUR) << "Failed to map vertex buffer";
+        sonicWarning() << "Failed to map vertex buffer";
         return;
     }
 

@@ -12,9 +12,9 @@
 #endif
 #include "core/outputbackend.h"
 #include "main.h"
-#include "scripting_logging.h"
 #include "virtualdesktops.h"
 #include "workspace.h"
+#include <Sonic/Logging/Log>
 
 namespace KWin
 {
@@ -89,7 +89,7 @@ void DesktopBackgroundItem::updateWindow()
     }
 
     if (Q_UNLIKELY(!m_output)) {
-        qCWarning(KWIN_SCRIPTING) << "DesktopBackgroundItem.output is required";
+        sonicWarning() << "DesktopBackgroundItem.output is required";
         return;
     }
 

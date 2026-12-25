@@ -7,12 +7,12 @@
 #include "overvieweffect.h"
 #include "effect/effecthandler.h"
 #include "overviewconfig.h"
+#include <Sonic/Logging/Log>
 
 #include <KGlobalAccel>
 #include <KLocalizedString>
 
 #include <QAction>
-#include <QDebug>
 #include <QQuickItem>
 #include <QTimer>
 
@@ -163,7 +163,7 @@ OverviewEffect::OverviewEffect()
     auto delegate = new QQmlComponent(effects->qmlEngine(), this);
     connect(delegate, &QQmlComponent::statusChanged, this, [delegate]() {
         if (delegate->isError()) {
-            qWarning() << "Failed to load overview:" << delegate->errorString();
+            sonicWarning() << "Failed to load overview:" << delegate->errorString();
         }
     });
     delegate->loadUrl(QUrl(QStringLiteral("qrc:/overview/qml/main.qml")), QQmlComponent::Asynchronous);
