@@ -2,7 +2,7 @@
 
 Sonic Win is SonicDE's window manager and compositor for X11: it places, moves and decorates your windows and draws the smooth effects you see on screen.
 
-## Unreleased
+## 6.8.4 (2026-12-29)
 
 - Apps that ask for the keyboard layout now see the one you're really typing with, and switching layouts through them changes it. The layout shortcuts and the on-screen layout popup come from the keyboard service alone, so a shortcut no longer switches twice.
 - Monitors with different refresh rates can each run at their own speed: the new "Let each monitor use its own refresh rate" option in Compositor settings draws at your fastest monitor's rate instead of the slowest one's. It works with XLibre's TearFree, which is on by default.
@@ -16,7 +16,8 @@ Sonic Win is SonicDE's window manager and compositor for X11: it places, moves a
 - Resizing a window now stops at the size of its screen, so GTK 4 applications no longer freeze when dragged larger than the screen.
 - With several monitors, closing a window gives the keyboard back to the window you used before it, on any monitor, instead of one on the closed window's monitor. To keep focus on each monitor separately, turn on "Separate screen focus" in Window Behaviour → Focus.
 - The window manager's settings pages, its desktop effects and its helper programs now keep their messages in SonicDE's usual log files, next to the window manager's own.
-- Behind the scenes: unused systemd watchdog code was removed, and all of the window manager's messages go through SonicDE's own logging.
+- Dialogs that ask for a specific on-screen position outside their parent window are now placed where they ask.
+- Behind the scenes: unused systemd watchdog code was removed, the window placement settings schema validates cleanly, and all of the window manager's messages go through SonicDE's own logging.
 
 ## 6.8.2 (2026-11-10)
 
