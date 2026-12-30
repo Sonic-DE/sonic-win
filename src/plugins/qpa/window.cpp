@@ -19,8 +19,6 @@
 #include "swapchain.h"
 #include "window.h"
 
-#include <logging.h>
-
 #include <libdrm/drm_fourcc.h>
 #include <qpa/qwindowsysteminterface.h>
 
